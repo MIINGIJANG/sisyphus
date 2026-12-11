@@ -32,7 +32,7 @@ const scr=mk(SW,SH),X=scr.getContext('2d'),bg=mk(PW,PH),bgx=bg.getContext('2d');
 const isTouch=!!((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||navigator.maxTouchPoints>0);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let best=+store.get('summit-best',0)||0,muted=store.get('summit-mute','0')==='1';
-let state='title',time=0,score=0,balls=3,target=1,level=1,bonus=1500,bonusT=0,shake=0,flash=0,resetT=0,fallT=0,fallHole=null,spawnT=1,banner=null;
+let state='boot',bootT=0,time=0,score=0,balls=3,target=1,level=1,bonus=1500,bonusT=0,shake=0,flash=0,resetT=0,fallT=0,fallHole=null,spawnT=1,banner=null;
 let holes=[],seed=1;
 const bar={l:REST,r:REST},ball={x:W/2,y:REST-R,vx:0,spin:0,show:true},parts=[],texts=[];
 const keys={},tin={};
@@ -225,7 +225,9 @@ function roll(dt,check){const k=(bar.r-bar.l)/W;ball.vx+=G*k/Math.sqrt(1+k*k)*.7
   if(ball.x>XMAX){ball.x=XMAX;if(ball.vx>0){if(ball.vx>70)sfx.bump();ball.vx*=-.3}}
   ball.y=barY(ball.x)-R;ball.spin+=ball.vx*dt/R;
   if(check)for(const h of holes)if(Math.hypot(ball.x-h.x,ball.y-h.y)<FALL){state='fall';fallT=0;fallHole=h;ball.vx=0;setHum(false);sfx.fall();return}}
-function update(dt){time+=dt;spawnT=Math.min(1,spawnT+dt*3);
+function update(dt){time+=dt;
+  // the screen opens on a 5 second white logo screen, then the start screen
+  if(state==='boot'){bootT+=dt;if(bootT>=5)state='title';return}spawnT=Math.min(1,spawnT+dt*3);
   if(state==='title'){bar.l=REST-30-26*Math.sin(time*.8);bar.r=REST-30+26*Math.sin(time*.8);roll(dt,false)}
   else if(state==='play'){const[dl,dr]=control();setHum(moveBar(dl,dr,dt));roll(dt,true)}
   else if(state==='fall'){fallT+=dt;const p=Math.min(1,fallT/.4);ball.x+=(fallHole.x-ball.x)*p*.35;ball.y+=(fallHole.y-ball.y)*p*.35;if(fallT>=.4)resolveFall()}
@@ -242,6 +244,7 @@ const blink=(hz)=>Math.floor(time*hz)%2===0;
 function digits(x,y,v,n,col){txt(X,'8'.repeat(n),x,y,'n');const s=String(Math.max(0,v)).slice(-n);txt(X,s,x+(n-s.length)*6,y,col)}
 function drawScreen(){
   X.clearRect(0,0,SW,SH);
+  if(state==='boot'){X.fillStyle=C.w;X.fillRect(0,0,SW,SH);const cy=SH/2;txt(X,'SISYPHUS',SW/2,cy-7,'k',{a:'c',z:2});X.fillStyle=C.k;X.fillRect(Math.round(SW/2-tw('SISYPHUS','b',2)/2),cy+11,tw('SISYPHUS','b',2),2);return}
   const sx=Math.round((Math.random()-.5)*shake*.5),sy=Math.round((Math.random()-.5)*shake*.5),ox=PX+sx,oy=PY+sy;
   X.save();X.beginPath();X.rect(PX,PY,PW,PH);X.clip();
   X.drawImage(bg,ox,oy);
@@ -289,7 +292,7 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   // gold bezel around the game screen: B of gold on the sides and top, and between the screen and the controls
   // layered from outside in: gold frame (a fifth of the black band), a black glass band (KB), then the screen; B is both together
   const KB=Math.round(BW*.035),B=Math.max(2,KB/5)+KB,gap=B,aw=vw-sa.l-sa.r-2*B,ah=ctrlTop-sa.t-B-gap;
-  const want=clamp(Math.round(aw*SH/ah)*2,400,560);if(want!==W&&(state==='title'||state==='over')){setWorld(want);newBoard()}
+  const want=clamp(Math.round(aw*SH/ah)*2,400,560);if(want!==W&&(state==='boot'||state==='title'||state==='over')){setWorld(want);newBoard()}
   const exact=Math.min(aw*dpr/SW,ah*dpr/SH);const k=exact;
   const ww=Math.max(SW,Math.ceil(aw*dpr/k/2)*2);if(ww!==wide.width)buildWide(ww);const sw=SW*k,sh=SH*k,sx=Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-sw/2),sy=Math.round((ctrlTop-gap)*dpr-sh);
   // pads: outer side gap is half of the gaps above (to the game screen) and below (to the phone screen's bottom),
@@ -384,7 +387,7 @@ let lastCtl='0,0',slotDown=false;const tlt={t:0,L:0,R:0};
 const OFF=5000;
 function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0);
-  c.imageSmoothingEnabled=false;if(L.ww>SW)c.drawImage(wide,L.wx,L.sy,L.ww*L.k,L.sh);c.drawImage(scr,L.sx,L.sy,L.sw,L.sh);c.imageSmoothingEnabled=true;
+  c.imageSmoothingEnabled=false;if(L.ww>SW){if(state==='boot'){c.fillStyle=C.w;c.fillRect(L.wx,L.sy,L.ww*L.k,L.sh)}else c.drawImage(wide,L.wx,L.sy,L.ww*L.k,L.sh)}c.drawImage(scr,L.sx,L.sy,L.sw,L.sh);c.imageSmoothingEnabled=true;
   c.setTransform(dpr,0,0,dpr,0,0);
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
@@ -473,7 +476,7 @@ let last=0,acc=0;
 function render(){drawScreen();drawDevice()}
 function frame(t){const dt=Math.min(.05,last?(t-last)/1000:0);last=t;acc+=dt;while(acc>=STEP){update(STEP);acc-=STEP}render();requestAnimationFrame(frame)}
 seed=(Date.now()%100000)+7;layout();if(!holes.length)newBoard();requestAnimationFrame(frame);
-window.__summit={get s(){return{state,target,ball:{...ball},bar:{...bar},tin:{...tin}}},holes:()=>holes,reachable,genBoard,update,render,newGame,press,L:()=>L,keys,place(x,y){ball.x=x;bar.l=bar.r=y+R;ball.vx=0},set t(v){time=v}};
+window.__summit={boot(){state='title'},get s(){return{state,target,ball:{...ball},bar:{...bar},tin:{...tin}}},holes:()=>holes,reachable,genBoard,update,render,newGame,press,L:()=>L,keys,place(x,y){ball.x=x;bar.l=bar.r=y+R;ball.vx=0},set t(v){time=v}};
 }
 </script>
 </body>
