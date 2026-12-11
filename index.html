@@ -389,8 +389,8 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0);
   c.imageSmoothingEnabled=false;if(L.ww>SW){if(state==='boot'){c.fillStyle=C.w;c.fillRect(L.wx,L.sy,L.ww*L.k,L.sh)}else c.drawImage(wide,L.wx,L.sy,L.ww*L.k,L.sh)}c.drawImage(scr,L.sx,L.sy,L.sw,L.sh);
   // boot logo: drawn straight onto the device pixels at a whole-number scale, so every letter pixel is the same size and pure black
-  if(state==='boot'){const z=Math.max(1,Math.round(L.k*2)),s='SISYPHUS',w=tw(s,'b',1)*z,v=L.view,x0=Math.round((v.x+v.w/2)*dpr-w/2),y0=Math.round((v.y+v.h/2)*dpr-3.5*z);
-    for(let i=0;i<s.length;i++)c.drawImage(glyph('b',s[i],'k'),x0+i*6*z,y0,5*z,7*z)}
+  if(state==='boot'){const v=L.view,fs=Math.round(v.w*dpr*.12),ls='letterSpacing' in c,sp=fs*.12;c.save();c.imageSmoothingEnabled=true;c.font=`800 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=sp+'px';
+    c.fillStyle='#0b0a12';c.fillText('SISYPHUS',Math.round((v.x+v.w/2)*dpr+(ls?sp/2:0)),Math.round((v.y+v.h/2)*dpr));c.restore()}
   c.imageSmoothingEnabled=true;
   c.setTransform(dpr,0,0,dpr,0,0);
   if(state!=='boot'){const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h)}
