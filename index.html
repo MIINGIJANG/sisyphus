@@ -258,9 +258,7 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   // buttons wells
   const well=(x,y,r)=>{c.beginPath();c.arc(x,y+r*.06,r*1.12,0,7);c.fillStyle='rgba(70,70,80,.16)';c.fill();c.beginPath();c.arc(x,y-r*.04,r*1.1,0,7);c.fillStyle='rgba(255,255,255,.7)';c.fill()};
   const{dp,fb}=L;
-  for(const p of[dp,fb]){const sw=.07*BW,sh=.36*BW;rr(c,p.x-sw/2-BW*.008,p.y-sh/2-BW*.008,sw+BW*.016,sh+BW*.016,sw/2+BW*.008);c.fillStyle='rgba(255,255,255,.75)';c.fill();
-    const sg=c.createLinearGradient(p.x-sw/2,0,p.x+sw/2,0);sg.addColorStop(0,'#c2c2c6');sg.addColorStop(.5,'#d8d8db');sg.addColorStop(1,'#e6e6e8');rr(c,p.x-sw/2,p.y-sh/2,sw,sh,sw/2);c.fillStyle=sg;c.fill();
-    c.strokeStyle='rgba(60,60,70,.22)';c.lineWidth=1;rr(c,p.x-sw/2+.5,p.y-sh/2+.5,sw-1,sh-1,sw/2);c.stroke()}
+
   for(const s of L.small)well(s.x,s.y,.028*BW);
   [['소리','mute'],['시작','start'],['멈춤','pause']].forEach(([t],i)=>engrave(c,t,L.small[i].x,L.small[i].y+BW*.058,BW*.026));
 }
