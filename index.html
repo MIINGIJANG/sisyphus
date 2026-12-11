@@ -297,8 +297,8 @@ function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
   const bowl=(x,y)=>{const r2=(x*x+y*y)/(R*R);return r2<1?dip*Math.pow(1-r2,1.6):0};
   const box=(x,y,bx,by,r)=>{const qx=Math.abs(x)-bx+r,qy=Math.abs(y)-by+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r};
   const sdf=(x,y)=>{const a=box(x,y,h,A,R0),b=box(x,y,A,h,R0),hh=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-hh*hh*k*.25};
-  // flat top like an iPad / a tin can (no bevel at the edge, corners rounded only in plan view), with a shallow hollow in the middle
-  const Z=(x,y)=>-bowl(x,y);
+  // rounded edge where the top meets the side (bevel rb), with a shallow hollow in the middle
+  const Z=(x,y)=>{const d=-sdf(x,y);if(d<=0)return 0;const t=Math.min(d/rb,1),edge=rb*Math.sqrt(1-(1-t)*(1-t));return edge-bowl(x,y)};
   const Ln=Math.hypot(.45,.62,.64),Lx=-.45/Ln,Ly=-.62/Ln,Lz=.64/Ln,Hx=Lx,Hy=Ly,Hz=Lz+1,Hn=Math.hypot(Hx,Hy,Hz),e=.5/dpr;
   for(let py=0;py<S;py++)for(let px=0;px<S;px++){const x=(px+.5)/dpr-m-half,y=(py+.5)/dpr-m-half,d=-sdf(x,y),al=Math.min(1,Math.max(0,d*dpr+.5));if(al<=0)continue;
     const gx=(Z(x+e,y)-Z(x-e,y))/(2*e),gy=(Z(x,y+e)-Z(x,y-e))/(2*e),nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
@@ -312,10 +312,10 @@ function startCache(S,PB,dpr){const key=[S.w,S.h,S.r,PB,dpr].join();if(startK&&s
   const BW=PB,A=.145*PB,m=Math.ceil(BW*.01),W=Math.ceil((S.w+2*m)*dpr),H=Math.ceil((S.h+2*m)*dpr),hw=S.w/2,hh=S.h/2,r=S.r;
   const sdf=(x,y)=>{const qx=Math.abs(x)-hw+r,qy=Math.abs(y)-hh+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r};
   // same material as the pads, sized by the pads: the same hollow (radius, depth, profile), sheen, light and corner radius
-  const dip=BW*.05,R=A*.92;
+  const rb=BW*.012,dip=BW*.05,R=A*.92;
   const bowl=(x,y)=>{const r2=(x*x+y*y)/(R*R);return r2<1?dip*Math.pow(1-r2,1.6):0};
-  // flat top like an iPad / a tin can (no bevel at the edge, corners rounded only in plan view), with a shallow hollow in the middle
-  const Z=(x,y)=>-bowl(x,y);
+  // rounded edge where the top meets the side (bevel rb), with a shallow hollow in the middle
+  const Z=(x,y)=>{const d=-sdf(x,y);if(d<=0)return 0;const t=Math.min(d/rb,1),edge=rb*Math.sqrt(1-(1-t)*(1-t));return edge-bowl(x,y)};
   const face=document.createElement('canvas');face.width=W;face.height=H;const fx=face.getContext('2d'),im=fx.createImageData(W,H),P=im.data;
   const Ln=Math.hypot(.45,.62,.64),Lx=-.45/Ln,Ly=-.62/Ln,Lz=.64/Ln,Hx=Lx,Hy=Ly,Hz=Lz+1,Hn=Math.hypot(Hx,Hy,Hz),e=.5/dpr;
   for(let py=0;py<H;py++)for(let px=0;px<W;px++){const x=(px+.5)/dpr-m-hw,y=(py+.5)/dpr-m-hh,d=-sdf(x,y),al=Math.min(1,Math.max(0,d*dpr+.5));if(al<=0)continue;
