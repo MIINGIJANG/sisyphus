@@ -276,7 +276,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
-  const T=.016*BW,kr=.072*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
+  const T=.09*BW,kr=.072*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
   const stick=(p,o)=>{const y=p.y+o;c.beginPath();c.ellipse(p.x,y+kr*.22,kr*.95,kr*.75,0,0,7);c.fillStyle='rgba(40,40,50,.22)';c.fill();
     const g=c.createRadialGradient(p.x-kr*.35,y-kr*.4,kr*.1,p.x,y,kr);g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#f1f1f0');g.addColorStop(1,'#cfcfd3');
     c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle=g;c.fill();c.strokeStyle='rgba(80,80,90,.28)';c.lineWidth=1;c.stroke();
