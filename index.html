@@ -274,12 +274,14 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   // one engraved slot, centered, its bottom edge level with the pads. bottom edge, sunk 1px into the surface, rounded rectangle
   {const{x,y,w:sw,h:shh,r}=L.slot,dep=1;{
      // floor of the slot
-     const fl=c.createLinearGradient(0,y,0,y+shh);fl.addColorStop(0,'#c9c9ce');fl.addColorStop(1,'#d9d9dd');c.fillStyle=fl;rr(c,x,y,sw,shh,r);c.fill();
+     const fl=c.createLinearGradient(0,y,0,y+shh);fl.addColorStop(0,'#eeeeed');fl.addColorStop(1,'#f3f3f2');c.fillStyle=fl;rr(c,x,y,sw,shh,r);c.fill();
      // the far (upper) inner wall, 1px tall, seen from above
      c.save();rr(c,x,y,sw,shh,r);c.clip();
-     const wl=c.createLinearGradient(0,y,0,y+dep);wl.addColorStop(0,'#a3a3ab');wl.addColorStop(1,'#bdbdc3');c.fillStyle=wl;
-     c.beginPath();c.rect(x-1,y-1,sw+2,dep+1);rr(c,x,y+dep,sw,shh,r);c.fill('evenodd');
+     const wl=c.createLinearGradient(0,y,0,y+dep);wl.addColorStop(0,'#bdbdc2');wl.addColorStop(1,'#d6d6d9');c.fillStyle=wl;
+     c.beginPath();c.rect(x-1,y-1,sw+2,dep+1);c.clip();c.beginPath();c.rect(x-1,y-1,sw+2,dep+1);rr(c,x,y+dep,sw,shh,r);c.fill('evenodd');
      c.restore();
+     // thin outline of the plate
+     rr(c,x+.25,y+.25,sw-.5,shh-.5,r);c.strokeStyle='rgba(70,70,80,.16)';c.lineWidth=.5;c.stroke();
      // lit lower lip where the surface meets the slot
      c.beginPath();c.moveTo(x+r,y+shh+.75);c.lineTo(x+sw-r,y+shh+.75);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;c.stroke();}}
 }
@@ -337,8 +339,10 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   {const S=L.slot,dn1=slotDown?1:0,fs=S.h*.66,lab=(state==='title'||state==='over')?'START':'SISYPHUS',
     tx=S.x+S.w/2,ty=S.y+S.h/2+.4+dn1,ls='letterSpacing' in c,sp=fs*.1;
     c.font=`800 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=sp+'px';const ax=ls?sp/2:0;
-    if(!dn1){c.fillStyle='#a6a6ae';c.fillText(lab,tx+ax,ty+1)}
-    c.fillStyle='#f6f6f8';c.fillText(lab,tx+ax,ty);
+    // same color as the body, like letters stamped up out of the plate: light edge up-left, shade down-right
+    if(!dn1){c.fillStyle='#bfbfc5';c.fillText(lab,tx+ax+.6,ty+1);c.fillStyle='rgba(255,255,255,.95)';c.fillText(lab,tx+ax-.5,ty-.5)}
+    else{c.fillStyle='#d2d2d6';c.fillText(lab,tx+ax+.3,ty+.4)}
+    c.fillStyle='#ededec';c.fillText(lab,tx+ax,ty);
     if(ls)c.letterSpacing='0px'}
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
