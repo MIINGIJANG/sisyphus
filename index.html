@@ -124,13 +124,15 @@ function reachable(hs,only){
         seen[nc]=1;q.push(nc)}}
     if(!ok)return false}
   return true}
+// holes per board (on a 560-wide board, scaled for narrower ones): HSTART on the first board, HSTEP more on each board after it, never more than HMAX
+const HSTART=60,HSTEP=2,HMAX=90;
 function genBoard(s){
   for(let tries=0;tries<60;tries++){
-    const r=rng(s+tries*7919),hs=[],count=Math.round((tries<30?64:56)*W/400),gap=tries<30?44:47;
+    const r=rng(s+tries*7919),hs=[],full=Math.round(Math.min(HMAX,HSTART+HSTEP*(level-1))*W/560*(tries<30?1:.9)),gap=tries<30?44:47;
     let side=r()<.5;
     for(let i=0;i<10;i++){const y=528-i*(470/9)+(r()-.5)*10,x=side?W*.135+r()*W*.29:W*.575+r()*W*.29;side=!side;hs.push({x,y,n:i+1})}
     for(const wx of [20,W-20])for(let y=70+r()*60;y<520;y+=80+r()*40)if(hs.every(h=>Math.hypot(h.x-wx,h.y-y)>=gap+6))hs.push({x:wx,y,n:0});
-    for(let k=0;k<5000&&hs.length<count+10;k++){const x=20+r()*(W-40),y=52+r()*482;
+    for(let k=0;k<5000&&hs.length<full;k++){const x=20+r()*(W-40),y=52+r()*482;
       if(hs.every(h=>Math.hypot(h.x-x,h.y-y)>=(h.n?gap+6:gap)))hs.push({x,y,n:0})}
     if(reachable(hs))return hs}
   return genBoard(s+1)}
@@ -207,8 +209,9 @@ function pickTarget(){const ys=holes.map(h=>h.y),mid=(Math.min(...ys)+Math.max(.
   holes.forEach((h,i)=>{if(h.y<mid&&h.x>36&&h.x<W-36)c.push(i)});
   for(let k=c.length;k>1;k--){const j=Math.floor(Math.random()*k);[c[k-1],c[j]]=[c[j],c[k-1]]}
   for(const i of c)if(reachable(holes,i)){target=i;return true}return false}
-function newBoard(){for(let k=0;k<20;k++){seed=(Date.now()%100000)+7+k*131;holes=genBoard(seed);if(pickTarget())break}buildBg()}
-function newGame(){audio();sfx.coin();sfx.start();nextBoard=false;demo='roll';demoLift=0;demoIn=1;demoFrom={l:REST,r:REST};barV.l=barV.r=0;if(state!=='title')newBoard();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
+let boardLevel=0;
+function newBoard(){boardLevel=level;for(let k=0;k<20;k++){seed=(Date.now()%100000)+7+k*131;holes=genBoard(seed);if(pickTarget())break}buildBg()}
+function newGame(){audio();sfx.coin();sfx.start();nextBoard=false;demo='roll';demoLift=0;demoIn=1;demoFrom={l:REST,r:REST};barV.l=barV.r=0;level=1;if(state!=='title'||boardLevel!==1)newBoard();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
 function placeBall(){ball.x=W/2;ball.vx=0;ball.show=true;spawnT=0;ball.y=barY(ball.x)-R}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),v=60+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.4})}}
 function resolveFall(){const h=fallHole;
@@ -256,7 +259,7 @@ function update(dt){time+=dt;
   else if(state==='play'){const[dl,dr]=control();setHum(moveBar(dl,dr,dt));roll(dt,true)}
   else if(state==='fall'){fallT+=dt;const p=Math.min(1,fallT/.4);ball.x+=(fallHole.x-ball.x)*p*.35;ball.y+=(fallHole.y-ball.y)*p*.35;if(fallT>=.4)resolveFall()}
   else if(state==='reset'){resetT+=dt;const st=barFall(dt);
-    if(st&&resetT>.8){if(nextBoard){nextBoard=false;newBoard();placeBall();state='play';clack(.3)}else{placeBall();spawnT=1;ball.x=clamp(fallHole.x,XMIN,XMAX);ball.y=-24;ball.vy=0;state='drop'}}}
+    if(st&&resetT>.8){if(nextBoard){nextBoard=false;level++;newBoard();placeBall();state='play';clack(.3)}else{placeBall();spawnT=1;ball.x=clamp(fallHole.x,XMIN,XMAX);ball.y=-24;ball.vy=0;state='drop'}}}
   else if(state==='drop'){ball.vy+=1500*dt;ball.y+=ball.vy*dt;ball.spin+=dt*3;const fl=barY(ball.x)-R;
     // a ball after a wrong hole falls from the sky, straight above the hole it went into, onto the bar, bounces a little, then play goes on
     if(ball.y>=fl){ball.y=fl;if(ball.vy>260){clack(Math.min(.6,ball.vy/1500));ball.vy*=-.3}else{ball.vy=0;state='play'}}}
