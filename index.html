@@ -242,9 +242,9 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   const want=clamp(Math.round(aw*SH/ah)*2,400,560);if(want!==W&&(state==='title'||state==='over')){setWorld(want);holes=genBoard(seed);buildBg()}
   const exact=Math.min(aw*dpr/SW,ah*dpr/SH);const k=exact;
   const ww=Math.max(SW,Math.ceil(aw*dpr/k/2)*2);if(ww!==wide.width)buildWide(ww);const sw=SW*k,sh=SH*k,sx=Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-sw/2),sy=Math.round((ctrlTop-gap)*dpr-sh);
-  // pads: equal gaps on the outer side, above (to the game screen) and below (to the phone screen's bottom),
+  // pads: outer side gap is half of the gaps above (to the game screen) and below (to the phone screen's bottom),
   // measured from the pad's visible box (cross half-size A, plus the 3px raised side below)
-  const padPos=()=>{const A=.145*BW,D=3,top=ctrlTop-gap,g=(vh-top-(2*A+D))/2,y=top+g+A+D/2;return{dp:{x:sa.l+g+A,y},fb:{x:vw-sa.r-g-A,y}}};
+  const padPos=()=>{const A=.145*BW,D=3,top=ctrlTop-gap,g=(vh-top-(2*A+D))/2,y=top+g+A+D/2;return{dp:{x:sa.l+g/2+A,y},fb:{x:vw-sa.r-g/2-A,y}}};
   const P=padPos(),sW=BW*.23,sH=BW*.046,slot={x:vw/2-sW/2,y:P.dp.y+.145*BW+1.5-3-sH,w:sW,h:sH,r:sH*.25};
   L={slot,ww,wx:Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-ww*k/2),vw,vh,dpr,BW,ox,yc,ctrlTop,sa,k,sw,sh,sx,sy,scr:{x:sx/dpr,y:sy/dpr,w:sw/dpr,h:sh/dpr},
     ...P,small:[]};
