@@ -275,7 +275,7 @@ function tri(c,x,y,s,dir,col){c.save();c.translate(x,y);c.rotate(dir*Math.PI/2);
 // cross key art, drawn once per layout: the face (with dish, bevel and sheen) and a wall-colored silhouette
 let keyK=null;
 function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
-  const A=.145*BW,h=.05*BW,R0=BW*.022,ri=BW*.008,D=BW*.022,m=Math.ceil(BW*.01),half=A,S=Math.ceil((2*A+2*m)*dpr);
+  const A=.145*BW,h=.05*BW,R0=BW*.022,ri=BW*.008,D=5,m=Math.ceil(BW*.01),half=A,S=Math.ceil((2*A+2*m)*dpr);
   const mk=()=>{const k=document.createElement('canvas');k.width=k.height=S;const x=k.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.translate(m+half,m+half);return[k,x]};
   const cross=(c,cx,cy)=>{const P=[[-h,-A],[h,-A],[h,-h],[A,-h],[A,h],[h,h],[h,A],[-h,A],[-h,h],[-A,h],[-A,-h],[-h,-h]],n=P.length;
     c.beginPath();const md=(k)=>[(P[k][0]+P[(k+1)%n][0])/2+cx,(P[k][1]+P[(k+1)%n][1])/2+cy];const s0=md(n-1);c.moveTo(s0[0],s0[1]);
@@ -300,7 +300,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
-  const A=.145*BW,D=BW*.022,K=keyCache(BW,dpr),M=K.m;
+  const A=.145*BW,D=5,K=keyCache(BW,dpr),M=K.m;
   // a rigid cross rocking on a center pivot: the pressed end sinks and narrows (farther away),
   // the other end rises and widens; drawn row by row so the face keeps its shape (no squash)
   const rows=(img,x,y,v,lift)=>{const n=40,H=img.height,Wd=img.width,hh=H/n,q=.1,k=.05;
