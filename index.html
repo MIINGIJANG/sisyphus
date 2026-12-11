@@ -272,6 +272,26 @@ function goldBtn(c,x,y,r,down){const g=c.createRadialGradient(x-r*.35,y-r*.45,r*
   if(down){g.addColorStop(0,'#e8e8ea');g.addColorStop(1,'#c4c4c8')}else{g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#f1f1f0');g.addColorStop(1,'#d4d4d6')}
   c.beginPath();c.arc(x,y+(down?r*.08:0),r,0,7);c.fillStyle=g;c.fill();c.lineWidth=Math.max(1,r*.06);c.strokeStyle='rgba(80,80,90,.28)';c.stroke()}
 function tri(c,x,y,s,dir,col){c.save();c.translate(x,y);c.rotate(dir*Math.PI/2);c.beginPath();c.moveTo(0,-s);c.lineTo(s*.9,s*.6);c.lineTo(-s*.9,s*.6);c.closePath();c.fillStyle=col;c.fill();c.restore()}
+// cross key art, drawn once per layout: the face (with dish, bevel and sheen) and a wall-colored silhouette
+let keyK=null;
+function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
+  const A=.145*BW,h=.05*BW,R0=BW*.022,ri=BW*.008,D=BW*.022,m=Math.ceil(BW*.01),half=A,S=Math.ceil((2*A+2*m)*dpr);
+  const mk=()=>{const k=document.createElement('canvas');k.width=k.height=S;const x=k.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.translate(m+half,m+half);return[k,x]};
+  const cross=(c,cx,cy)=>{const P=[[-h,-A],[h,-A],[h,-h],[A,-h],[A,h],[h,h],[h,A],[-h,A],[-h,h],[-A,h],[-A,-h],[-h,-h]],n=P.length;
+    c.beginPath();const md=(k)=>[(P[k][0]+P[(k+1)%n][0])/2+cx,(P[k][1]+P[(k+1)%n][1])/2+cy];const s0=md(n-1);c.moveTo(s0[0],s0[1]);
+    for(let k=0;k<n;k++){const q=P[k],nx=md(k),inner=(k%3)===2;c.arcTo(q[0]+cx,q[1]+cy,nx[0],nx[1],inner?ri:R0)}c.closePath()};
+  const[wall,w]=mk();const sv=w.createLinearGradient(0,-A,0,A);sv.addColorStop(0,'#dcdce1');sv.addColorStop(.85,'#c3c3ca');sv.addColorStop(1,'#a7a7b0');w.fillStyle=sv;cross(w,0,0);w.fill();
+  const[face,c]=mk();const ty=0,tf=c.createLinearGradient(0,-A,0,A);tf.addColorStop(0,'#ffffff');tf.addColorStop(.5,'#f7f7f8');tf.addColorStop(1,'#ececef');
+  c.fillStyle=tf;cross(c,0,0);c.fill();c.save();cross(c,0,0);c.clip();
+  const ed=c.createLinearGradient(-A,0,A,0);ed.addColorStop(0,'rgba(255,255,255,.4)');ed.addColorStop(.1,'rgba(255,255,255,0)');ed.addColorStop(.88,'rgba(50,50,65,0)');ed.addColorStop(1,'rgba(50,50,65,.07)');c.fillStyle=ed;c.fillRect(-A,-A,2*A,2*A);
+  const bw=c.createRadialGradient(0,0,h*.2,0,0,A*.95);bw.addColorStop(0,'rgba(55,55,72,.2)');bw.addColorStop(.45,'rgba(55,55,72,.1)');bw.addColorStop(1,'rgba(55,55,72,0)');c.fillStyle=bw;c.fillRect(-A,-A,2*A,2*A);
+  const ds=c.createRadialGradient(-A*.14,-A*.14,0,-A*.14,-A*.14,A*.75);ds.addColorStop(0,'rgba(55,55,72,.15)');ds.addColorStop(1,'rgba(55,55,72,0)');c.fillStyle=ds;c.fillRect(-A,-A,2*A,2*A);
+  const lt=c.createRadialGradient(A*.2,A*.2,0,A*.2,A*.2,A*.55);lt.addColorStop(0,'rgba(255,255,255,.55)');lt.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=lt;c.fillRect(-A,-A,2*A,2*A);
+  for(const[dx,dy]of[[0,-1],[-1,0]]){const rg=c.createRadialGradient(dx*A,dy*A,0,dx*A,dy*A,A*.5);rg.addColorStop(0,'rgba(255,255,255,.7)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(-A,-A,2*A,2*A)}
+  c.lineWidth=BW*.005;c.strokeStyle='rgba(255,255,255,.95)';cross(c,0,BW*.003);c.stroke();
+  c.strokeStyle='rgba(60,60,75,.10)';cross(c,0,-BW*.004);c.stroke();c.restore();
+  c.lineWidth=Math.max(.5,BW*.0015);c.strokeStyle='rgba(120,120,135,.22)';cross(c,0,0);c.stroke();
+  return keyK={BW,dpr,face,wall,m,half,cross}}
 let lastCtl='0,0';const tlt={t:0,L:0,R:0};
 function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0);
@@ -280,33 +300,18 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
-  const A=.145*BW,h=.05*BW,R0=BW*.022,ri=BW*.008,D=BW*.022;
-  // cross outline with rounded outer corners and softened inner corners
-  const cross=(cx,cy)=>{const P=[[-h,-A],[h,-A],[h,-h],[A,-h],[A,h],[h,h],[h,A],[-h,A],[-h,h],[-A,h],[-A,-h],[-h,-h]],n=P.length;
-    c.beginPath();const m=(k)=>[(P[k][0]+P[(k+1)%n][0])/2+cx,(P[k][1]+P[(k+1)%n][1])/2+cy];const s0=m(n-1);c.moveTo(s0[0],s0[1]);
-    for(let k=0;k<n;k++){const q=P[k],nx=m(k),inner=(k%3)===2;c.arcTo(q[0]+cx,q[1]+cy,nx[0],nx[1],inner?ri:R0)}c.closePath()};
-  const pad=(p,v)=>{const Y=-D/2,Dt=D*.9,S=1+v*Dt/(2*A),O=Math.abs(v)*Dt/2;c.save();c.translate(p.x,p.y+Y);
-    c.save();c.shadowColor='rgba(30,30,45,.2)';c.shadowBlur=BW*.06*dpr;c.shadowOffsetY=BW*.026*dpr;c.fillStyle='#b9b9c0';cross(0,D);c.fill();c.restore();
-    c.save();c.shadowColor='rgba(30,30,45,.35)';c.shadowBlur=BW*.008*dpr;c.shadowOffsetY=BW*.003*dpr;c.fillStyle='#b9b9c0';cross(0,D);c.fill();c.restore();
-    // side wall: the cross extruded downward
-    const sv=c.createLinearGradient(0,-A,0,A+D);sv.addColorStop(0,'#dcdce1');sv.addColorStop(.85,'#c3c3ca');sv.addColorStop(1,'#a7a7b0');
-    c.fillStyle=sv;for(let f=1;f>=0;f-=1/14){c.save();c.transform(1,0,0,S+(1-S)*f,0,O+(D-O)*f);cross(0,0);c.fill();c.restore()}
-    // top face
-    c.save();c.transform(1,0,0,S,0,O);const ty=0,tf=c.createLinearGradient(0,ty-A,0,ty+A);tf.addColorStop(0,'#ffffff');tf.addColorStop(.5,'#f7f7f8');tf.addColorStop(1,'#ececef');
-    c.fillStyle=tf;cross(0,ty);c.fill();
-    c.save();cross(0,ty);c.clip();
-    const ed=c.createLinearGradient(-A,0,A,0);ed.addColorStop(0,'rgba(255,255,255,.4)');ed.addColorStop(.1,'rgba(255,255,255,0)');ed.addColorStop(.88,'rgba(50,50,65,0)');ed.addColorStop(1,'rgba(50,50,65,.07)');c.fillStyle=ed;c.fillRect(-A,ty-A,2*A,2*A);
-    // dished toward the center: the bowl's upper-left wall is in shade, its lower-right wall catches the light
-    const bw=c.createRadialGradient(0,ty,h*.2,0,ty,A*.95);bw.addColorStop(0,'rgba(55,55,72,.2)');bw.addColorStop(.45,'rgba(55,55,72,.1)');bw.addColorStop(1,'rgba(55,55,72,0)');c.fillStyle=bw;c.fillRect(-A,ty-A,2*A,2*A);
-    const ds=c.createRadialGradient(-A*.14,ty-A*.14,0,-A*.14,ty-A*.14,A*.75);ds.addColorStop(0,'rgba(55,55,72,.15)');ds.addColorStop(1,'rgba(55,55,72,0)');c.fillStyle=ds;c.fillRect(-A,ty-A,2*A,2*A);
-    const lt=c.createRadialGradient(A*.2,ty+A*.2,0,A*.2,ty+A*.2,A*.55);lt.addColorStop(0,'rgba(255,255,255,.55)');lt.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=lt;c.fillRect(-A,ty-A,2*A,2*A);
-    // bright rims at the arm tips where the surface rises back up
-    for(const[dx,dy]of[[0,-1],[-1,0]]){const rg=c.createRadialGradient(dx*A,ty+dy*A,0,dx*A,ty+dy*A,A*.5);rg.addColorStop(0,'rgba(255,255,255,.7)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(-A,ty-A,2*A,2*A)}
-    c.lineWidth=BW*.005;c.strokeStyle='rgba(255,255,255,.95)';cross(0,ty+BW*.003);c.stroke();
-    c.strokeStyle='rgba(60,60,75,.10)';cross(0,ty-BW*.004);c.stroke();
-    c.restore();
-    c.lineWidth=Math.max(.5,BW*.0015);c.strokeStyle='rgba(120,120,135,.22)';cross(0,ty);c.stroke();
-    c.restore();c.restore()};
+  const A=.145*BW,D=BW*.022,K=keyCache(BW,dpr),M=K.m;
+  // a rigid cross rocking on a center pivot: the pressed end sinks and narrows (farther away),
+  // the other end rises and widens; drawn row by row so the face keeps its shape (no squash)
+  const rows=(img,x,y,v,lift)=>{const n=40,H=img.height,Wd=img.width,hh=H/n,q=.1,k=.05;
+    for(let r=0;r<n;r++){const sy=r*hh,ly=(sy+hh/2)/dpr-M,yy=(ly-K.half)/A,sx=1-v*q*yy,dy=(ly-K.half)*(1+v*k)+K.half+lift;
+      const dw=Wd/dpr*sx;c.drawImage(img,0,sy,Wd,hh+1,x-dw/2,y-M-K.half+dy-.0,dw,hh/dpr*(1+v*k)+.6)}};
+  const pad=(p,v)=>{const Y=-D/2;
+    c.save();c.shadowColor='rgba(30,30,45,.2)';c.shadowBlur=BW*.06*dpr;c.shadowOffsetY=BW*.026*dpr;c.fillStyle='#b9b9c0';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(30,30,45,.35)';c.shadowBlur=BW*.008*dpr;c.shadowOffsetY=BW*.003*dpr;c.fillStyle='#b9b9c0';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
+    // side wall: stacked layers from the base up to the tilted face
+    for(let f=1;f>0;f-=1/10){rows(K.wall,p.x,p.y+Y,v*(1-f),D*f)}
+    rows(K.face,p.x,p.y+Y,v,0)};
   const now=Date.now(),tdt=Math.min(.05,(now-(tlt.t||now))/1000);tlt.t=now;const ease=Math.min(1,tdt*22);
   tlt.L+=(a-tlt.L)*ease;tlt.R+=(b-tlt.R)*ease;if(Math.abs(tlt.L)<.002)tlt.L=0;if(Math.abs(tlt.R)<.002)tlt.R=0;
   pad(dp,tlt.L);pad(fb,tlt.R);
