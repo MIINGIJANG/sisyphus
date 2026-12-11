@@ -299,6 +299,20 @@ function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
     P[o]=Math.min(255,40*I+255*sp);P[o+1]=Math.min(255,40*I+255*sp);P[o+2]=Math.min(255,44*I+255*sp);P[o+3]=al*255}
   fx.putImageData(im,0,0);
   return keyK={BW,dpr,face,wall,m,half,cross}}
+// START key art, same material and lighting as the pads: a rounded box whose face has the same edge bevel and a shallow dish
+let startK=null;
+function startCache(S,BW,dpr){const key=[S.w,S.h,S.r,BW,dpr].join();if(startK&&startK.key===key)return startK;
+  const m=Math.ceil(BW*.01),W=Math.ceil((S.w+2*m)*dpr),H=Math.ceil((S.h+2*m)*dpr),hw=S.w/2,hh=S.h/2,r=S.r;
+  const sdf=(x,y)=>{const qx=Math.abs(x)-hw+r,qy=Math.abs(y)-hh+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r};
+  const rb=BW*.012,dip=BW*.012;
+  const Z=(x,y)=>{const d=-sdf(x,y);if(d<=0)return 0;const t=Math.min(d/rb,1),edge=rb*Math.sqrt(1-(1-t)*(1-t));const r2=(x*x)/(hw*hw)+(y*y)/(hh*hh);return edge-(r2<1?dip*(1-r2)*(1-r2):0)};
+  const face=document.createElement('canvas');face.width=W;face.height=H;const fx=face.getContext('2d'),im=fx.createImageData(W,H),P=im.data;
+  const Ln=Math.hypot(.45,.62,.64),Lx=-.45/Ln,Ly=-.62/Ln,Lz=.64/Ln,Hx=Lx,Hy=Ly,Hz=Lz+1,Hn=Math.hypot(Hx,Hy,Hz),e=.5/dpr;
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const x=(px+.5)/dpr-m-hw,y=(py+.5)/dpr-m-hh,d=-sdf(x,y),al=Math.min(1,Math.max(0,d*dpr+.5));if(al<=0)continue;
+    const gx=(Z(x+e,y)-Z(x-e,y))/(2*e),gy=(Z(x,y+e)-Z(x,y-e))/(2*e),nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
+    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.22,I=.56+.68*df,o=(py*W+px)*4;
+    P[o]=Math.min(255,40*I+255*sp);P[o+1]=Math.min(255,40*I+255*sp);P[o+2]=Math.min(255,44*I+255*sp);P[o+3]=al*255}
+  fx.putImageData(im,0,0);return startK={key,face,m}}
 let lastCtl='0,0',slotDown=false;const tlt={t:0,L:0,R:0};
 function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0);
@@ -322,13 +336,15 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const now=Date.now(),tdt=Math.min(.05,(now-(tlt.t||now))/1000);tlt.t=now;const ease=Math.min(1,tdt*22);
   tlt.L+=(a-tlt.L)*ease;tlt.R+=(b-tlt.R)*ease;if(Math.abs(tlt.L)<.002)tlt.L=0;if(Math.abs(tlt.R)<.002)tlt.R=0;
   pad(dp,tlt.L);pad(fb,tlt.R);
-  // START key: a black box raised 3px like the pads, with black letters cut 1px into its top.
+  // START key: built and lit like the pads (same face, side wall and two shadows), raised 3px; black letters cut 1px into the face.
   // It reads START before the game and SISYPHUS once it starts; pressing sinks it 2px.
-  {const S=L.slot,D3=3,off=slotDown?2:0,fy=S.y+off;
-    c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=BW*.03*dpr;c.shadowOffsetX=BW*.009*dpr;c.shadowOffsetY=BW*.012*dpr;c.fillStyle='#0b0b0c';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
-    c.fillStyle='#101012';rr(c,S.x,fy+1,S.w,S.y+D3-fy-1+S.h,S.r);c.fill();
-    const fg=c.createLinearGradient(S.x,fy,S.x+S.w*.6,fy+S.h*2.2);fg.addColorStop(0,'#3d3d41');fg.addColorStop(1,'#222225');c.fillStyle=fg;rr(c,S.x,fy,S.w,S.h,S.r);c.fill();
-    c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=.6;c.beginPath();c.moveTo(S.x+.3,fy+S.h-S.r);c.lineTo(S.x+.3,fy+S.r);c.arcTo(S.x+.3,fy+.3,S.x+S.r,fy+.3,S.r);c.lineTo(S.x+S.w-S.r,fy+.3);c.stroke();
+  {const S=L.slot,D3=3,off=slotDown?2:0,fy=S.y+off,SK=startCache(S,BW,dpr);
+    c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=BW*.06*dpr;c.shadowOffsetX=BW*.019*dpr;c.shadowOffsetY=BW*.026*dpr;c.fillStyle='#0b0b0c';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=BW*.008*dpr;c.shadowOffsetX=BW*.002*dpr;c.shadowOffsetY=BW*.003*dpr;c.fillStyle='#0b0b0c';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
+    // side wall, same colors as the pads' wall
+    const sv=c.createLinearGradient(0,fy,0,S.y+D3+S.h);sv.addColorStop(0,'#2a2a2e');sv.addColorStop(.85,'#161618');sv.addColorStop(1,'#0b0b0c');
+    c.fillStyle=sv;for(let k=D3-off;k>0;k-=.5){rr(c,S.x,fy+k,S.w,S.h,S.r);c.fill()}
+    c.drawImage(SK.face,S.x-SK.m,fy-SK.m,SK.face.width/dpr,SK.face.height/dpr);
     const fs=S.h*.62,lab=(state==='title'||state==='over')?'START':'SISYPHUS',tx=S.x+S.w/2,ty=fy+S.h/2+.4,ls='letterSpacing' in c,sp=fs*.1;
     c.font=`800 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=sp+'px';const ax=ls?sp/2:0;
     // engraved: the lower inner edge catches light, the cut itself is black
