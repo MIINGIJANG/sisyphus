@@ -245,9 +245,10 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   const ww=Math.max(SW,Math.ceil(aw*dpr/k/2)*2);if(ww!==wide.width)buildWide(ww);const sw=SW*k,sh=SH*k,sx=Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-sw/2),sy=Math.round((ctrlTop-gap)*dpr-sh);
   // pads: outer side gap is half of the gaps above (to the game screen) and below (to the phone screen's bottom),
   // measured from the pad's visible box (cross half-size A, plus the 3px raised side below)
-  // the gap G (half of what the gaps above/below were at the base size) is used on all sides: top, bottom and outer side;
+  // the gap G is used on all sides, measured from the visible gold panel (below the 2px divider at ctrlTop) to the pad's box:
+  // top, bottom (to the bottom of the viewport) and outer side;
   // the cross grows to fill the height, and PB is the size the pads are drawn at (cross half-size A=.145*PB)
-  const padPos=()=>{const A0=.145*BW,D=3,top=ctrlTop-gap,G=(vh-top-(2*A0+D))/4,A=(vh-top-D-2*G)/2,y=top+G+A+D/2;return{PB:A/.145,dp:{x:sa.l+G+A,y},fb:{x:vw-sa.r-G-A,y}}};
+  const padPos=()=>{const A0=.145*BW,D=3,top=ctrlTop+2,G=(vh-top-(2*A0+D))/4,A=(vh-top-D-2*G)/2,y=top+G+A+D/2;return{PB:A/.145,dp:{x:sa.l+G+A,y},fb:{x:vw-sa.r-G-A,y}}};
   const P=padPos(),sW=BW*.3,sH=BW*.064,slot={x:vw/2-sW/2,y:P.dp.y+.145*P.PB+1.5-3-sH,w:sW,h:sH,r:sH*.25};
   L={slot,ww,wx:Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-ww*k/2),vw,vh,dpr,BW,ox,yc,ctrlTop,sa,k,sw,sh,sx,sy,scr:{x:sx/dpr,y:sy/dpr,w:sw/dpr,h:sh/dpr},
     ...P,small:[]};
