@@ -208,7 +208,7 @@ function pickTarget(){const ys=holes.map(h=>h.y),mid=(Math.min(...ys)+Math.max(.
   for(let k=c.length;k>1;k--){const j=Math.floor(Math.random()*k);[c[k-1],c[j]]=[c[j],c[k-1]]}
   for(const i of c)if(reachable(holes,i)){target=i;return true}return false}
 function newBoard(){for(let k=0;k<20;k++){seed=(Date.now()%100000)+7+k*131;holes=genBoard(seed);if(pickTarget())break}buildBg()}
-function newGame(){audio();sfx.coin();sfx.start();nextBoard=false;demo='roll';demoLift=0;demoIn=1;barV.l=barV.r=0;if(state!=='title')newBoard();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
+function newGame(){audio();sfx.coin();sfx.start();nextBoard=false;demo='roll';demoLift=0;demoIn=1;demoFrom={l:REST,r:REST};barV.l=barV.r=0;if(state!=='title')newBoard();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
 function placeBall(){ball.x=W/2;ball.vx=0;ball.show=true;spawnT=0;ball.y=barY(ball.x)-R}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),v=60+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.4})}}
 function resolveFall(){const h=fallHole;
@@ -235,14 +235,19 @@ const barV={l:0,r:0};
 function barFall(dt,sound=true){let done=true;for(const k of['l','r']){if(bar[k]>=REST&&barV[k]===0)continue;
     barV[k]+=1500*dt;bar[k]+=barV[k]*dt;if(bar[k]>=REST){bar[k]=REST;if(barV[k]>220){if(sound)clack(Math.min(.5,barV[k]/1800));barV[k]*=-.25}else barV[k]=0}
     if(bar[k]<REST||barV[k]!==0)done=false}return done}
-let demo='roll',demoLift=0,demoIn=1;
-function demoStep(dt){const sw=26*Math.sin(time*.8),set=()=>{demoIn=Math.min(1,demoIn+dt);const e=demoIn*demoIn*(3-2*demoIn);bar.l=REST+e*(Math.max(YMIN,REST-30-demoLift-sw)-REST);bar.r=REST+e*(Math.max(YMIN,REST-30-demoLift+sw)-REST)};
-  if(demo==='roll'){demoLift=Math.min(REST-30-YMIN-30,demoLift+14*dt);set();roll(dt,false);
-    for(const h of holes)if(Math.hypot(ball.x-h.x,ball.y-h.y)<FALL){demo='fall';fallT=0;fallHole=h;ball.vx=0;break}}
-  else if(demo==='fall'){fallT+=dt;const p=Math.min(1,fallT/.4);ball.x+=(fallHole.x-ball.x)*p*.35;ball.y+=(fallHole.y-ball.y)*p*.35;set();if(fallT>=.4){demo='sink';ball.show=false}}
-  else if(demo==='sink'){if(barFall(dt,false)){demoLift=0;demoIn=0;demo='drop';ball.show=true;ball.x=clamp(fallHole.x,XMIN,XMAX);ball.vx=0;ball.y=-24;ball.vy=0}}
+let demo='roll',demoLift=0,demoIn=1,demoFrom={l:REST,r:REST},demoT=0,demoX0=0,demoDir=1,demoGo=0,demoPh=0;
+function demoHole(skip){for(const h of holes)if(h!==skip&&Math.hypot(ball.x-h.x,ball.y-h.y)<FALL){demo='fall';fallT=0;fallHole=h;ball.vx=0;return true}return false}
+function demoStep(dt){const sw=26*Math.sin(time*.8+demoPh),set=()=>{demoIn=Math.min(1,demoIn+dt);const e=demoIn*demoIn*(3-2*demoIn);
+    bar.l=demoFrom.l+e*(Math.max(YMIN,REST-30-demoLift-sw)-demoFrom.l);bar.r=demoFrom.r+e*(Math.max(YMIN,REST-30-demoLift+sw)-demoFrom.r)};
+  if(demo==='roll'){demoLift=Math.min(REST-30-YMIN-30,demoLift+14*dt);set();roll(dt,false);demoHole()}
+  else if(demo==='fall'){fallT+=dt;const p=Math.min(1,fallT/.4);ball.x+=(fallHole.x-ball.x)*p*.35;ball.y+=(fallHole.y-ball.y)*p*.35;if(fallT>=.4){demo='sink';ball.show=false}}
+  else if(demo==='sink'){if(barFall(dt,false)){demoLift=0;demo='drop';ball.show=true;ball.x=clamp(fallHole.x,XMIN,XMAX);ball.vx=0;ball.y=-24;ball.vy=0}}
   else if(demo==='drop'){bar.l=bar.r=REST;ball.vy+=1500*dt;ball.y+=ball.vy*dt;ball.spin+=dt*3;const fl=barY(ball.x)-R;
-    if(ball.y>=fl){ball.y=fl;if(ball.vy>260)ball.vy*=-.3;else{ball.vy=0;demo='roll'}}}}
+    if(ball.y>=fl){ball.y=fl;if(ball.vy>260)ball.vy*=-.3;else{ball.vy=0;demo='tilt';demoT=0;demoX0=ball.x;demoDir=(ball.x<W/2?1:-1)*(Math.random()<.75?1:-1);demoGo=W*(.2+Math.random()*.45);ball.vx=demoDir*260}}}
+  // after landing, the ball is flicked sideways and the bar tips hard so it rolls well away from the hole it just came out of, then the climb starts from there
+  else if(demo==='tilt'){demoT+=dt;const tl=demoDir>0?REST-160:REST,tr=demoDir>0?REST:REST-160,st=600*dt;
+    bar.l+=clamp(tl-bar.l,-st,st);bar.r+=clamp(tr-bar.r,-st,st);roll(dt,false);if(demoHole(fallHole))return;
+    if(Math.abs(ball.x-demoX0)>demoGo||ball.x<=XMIN+1||ball.x>=XMAX-1||demoT>3){demo='roll';demoLift=0;demoIn=0;demoPh=Math.random()*6.28;demoFrom={l:bar.l,r:bar.r}}}}
 function update(dt){time+=dt;
   // the screen opens on a 5 second white logo screen, then the start screen
   if(state==='boot'){bootT+=dt;if(bootT>=5)state='title';return}spawnT=Math.min(1,spawnT+dt*3);
