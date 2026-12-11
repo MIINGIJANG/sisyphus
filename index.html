@@ -270,9 +270,9 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   const hi=c.createLinearGradient(0,p.y,0,p.y+r);hi.addColorStop(0,'rgba(255,255,255,0)');hi.addColorStop(1,'rgba(255,255,255,.75)');
   c.beginPath();c.arc(p.x,p.y,r,0,7);c.arc(p.x,p.y-r*.08,r*.97,0,7,true);c.fillStyle=hi;c.fill();c.restore()};
   for(const s of L.small)well(s.x,s.y,.028*BW);
-  // one engraved slot, centered, at 2/5 of the controls' height, sunk 5px into the surface
+  // one engraved slot, centered, at 3/5 of the controls' height, sunk 5px into the surface
   {const sw=BW*.17,shh=BW*.032,dep=5,r=shh/2,cx=vw/2;
-   for(const fy of[.4]){const cy=ctrlTop+(vh-ctrlTop)*fy,x=cx-sw/2,y=cy-shh/2;
+   for(const fy of[.6]){const cy=ctrlTop+(vh-ctrlTop)*fy,x=cx-sw/2,y=cy-shh/2;
      // floor of the slot
      const fl=c.createLinearGradient(0,y,0,y+shh);fl.addColorStop(0,'#c9c9ce');fl.addColorStop(1,'#d9d9dd');c.fillStyle=fl;rr(c,x,y,sw,shh,r);c.fill();
      // the far (upper) inner wall, 5px tall, seen from above
