@@ -422,7 +422,7 @@ addEventListener('resize',layout);
 let last=0,acc=0;
 function render(){drawScreen();drawDevice()}
 function frame(t){const dt=Math.min(.05,last?(t-last)/1000:0);last=t;acc+=dt;while(acc>=STEP){update(STEP);acc-=STEP}render();requestAnimationFrame(frame)}
-seed=20261211;layout();if(!holes.length){holes=genBoard(seed);buildBg()}requestAnimationFrame(frame);
+seed=(Date.now()%100000)+7;layout();if(!holes.length){holes=genBoard(seed);buildBg()}requestAnimationFrame(frame);
 window.__summit={get s(){return{state,target,ball:{...ball},bar:{...bar},tin:{...tin}}},holes:()=>holes,reachable,genBoard,update,render,newGame,press,L:()=>L,keys,place(x,y){ball.x=x;bar.l=bar.r=y+R;ball.vx=0},set t(v){time=v}};
 }
 </script>
