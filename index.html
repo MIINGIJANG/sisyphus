@@ -287,8 +287,8 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);cv.style.width=vw+'px';cv.style.height=vh+'px';
   const BW=Math.max(200,Math.min(vw-sa.l-sa.r,480,(vh-sa.t-sa.b)*.4/.57)),Hc=.38*BW,ctrlTop=vh-sa.b-Hc,ox=(vw-BW)/2,yc=ctrlTop;
   // gold bezel around the game screen: B of gold on the sides and top, and between the screen and the controls
-  // layered from outside in: gold frame (a quarter of the black band), a black glass band (KB), then the screen; B is both together
-  const KB=Math.round(BW*.035),B=Math.max(2,Math.round(KB/4))+KB,gap=B,aw=vw-sa.l-sa.r-2*B,ah=ctrlTop-sa.t-B-gap;
+  // layered from outside in: gold frame (a fifth of the black band), a black glass band (KB), then the screen; B is both together
+  const KB=Math.round(BW*.035),B=Math.max(2,KB/5)+KB,gap=B,aw=vw-sa.l-sa.r-2*B,ah=ctrlTop-sa.t-B-gap;
   const want=clamp(Math.round(aw*SH/ah)*2,400,560);if(want!==W&&(state==='title'||state==='over')){setWorld(want);newBoard()}
   const exact=Math.min(aw*dpr/SW,ah*dpr/SH);const k=exact;
   const ww=Math.max(SW,Math.ceil(aw*dpr/k/2)*2);if(ww!==wide.width)buildWide(ww);const sw=SW*k,sh=SH*k,sx=Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-sw/2),sy=Math.round((ctrlTop-gap)*dpr-sh);
