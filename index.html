@@ -281,8 +281,7 @@ function drawScreen(){
   X.drawImage(bg,ox,oy);
   const h=holes[target];
   if(h){const on=true,hx=ox+h.x/2,hy=oy+h.y/2;
-    if(on){X.globalAlpha=.85;disc(hx,hy,0,7,blink(1.5)?'y':'s');X.globalAlpha=1;X.fillStyle=C.w;X.fillRect(Math.floor(hx-2),Math.floor(hy-3),2,2);disc(hx,hy,8.3,10.2,flash>0&&blink(16)?'w':blink(1.5)?'y':'e');
-      txt(X,'_',hx,hy-29+(blink(1.5)?1:0),'y',{a:'c',ol:'k'})}}
+    if(on){X.globalAlpha=.85;disc(hx,hy,0,7,blink(1.5)?'y':'s');X.globalAlpha=1;X.fillStyle=C.w;X.fillRect(Math.floor(hx-2),Math.floor(hy-3),2,2);disc(hx,hy,8.3,10.2,flash>0&&blink(16)?'w':blink(1.5)?'y':'e')}}
   // bar
   const x0=5,x1=PW-5;for(let x=x0;x<=x1;x++){const y=Math.round(oy+barY((x+.5)*2)/2);
     const px=ox+x;X.fillStyle=C.k;if((x+y)&1)X.fillRect(px,y+2,1,1);X.fillRect(px,y-2,1,1);X.fillStyle=C.l;X.fillRect(px,y-1,1,1);X.fillStyle=C.g;X.fillRect(px,y,1,1);X.fillStyle=C.d;X.fillRect(px,y+1,1,1)}
