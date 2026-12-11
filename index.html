@@ -333,14 +333,13 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const now=Date.now(),tdt=Math.min(.05,(now-(tlt.t||now))/1000);tlt.t=now;const ease=Math.min(1,tdt*22);
   tlt.L+=(a-tlt.L)*ease;tlt.R+=(b-tlt.R)*ease;if(Math.abs(tlt.L)<.002)tlt.L=0;if(Math.abs(tlt.R)<.002)tlt.R=0;
   pad(dp,tlt.L);pad(fb,tlt.R);
-  // START button inside the slot, raised 1px; after the game starts it reads SISYPHUS
-  {const S=L.slot,i=1.5,bx=S.x+i,bw=S.w-2*i,bh=S.h-2*i-1,r=Math.max(1,S.r-i*.5),dn1=slotDown?1:0,by=S.y+i+dn1;
-    if(!dn1){c.fillStyle='#b4b4bb';rr(c,bx,by+1,bw,bh,r);c.fill()}
-    const fg=c.createLinearGradient(0,by,0,by+bh);fg.addColorStop(0,'#fdfdfd');fg.addColorStop(1,'#ececee');c.fillStyle=fg;rr(c,bx,by,bw,bh,r);c.fill();
-    c.strokeStyle='rgba(60,60,70,.12)';c.lineWidth=.5;c.stroke();
-    const lab=(state==='title'||state==='over')?'START':'SISYPHUS';
-    c.fillStyle='#8e8e97';c.font=`800 ${bh*.62}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
-    if('letterSpacing' in c)c.letterSpacing=(bh*.08)+'px';c.fillText(lab,bx+bw/2+(('letterSpacing' in c)?bh*.04:0),by+bh/2+.3);if('letterSpacing' in c)c.letterSpacing='0px'}
+  // raised letters in the slot (1px up): START before the game, SISYPHUS once it starts; pressing sinks them 1px
+  {const S=L.slot,dn1=slotDown?1:0,fs=S.h*.66,lab=(state==='title'||state==='over')?'START':'SISYPHUS',
+    tx=S.x+S.w/2,ty=S.y+S.h/2+.4+dn1,ls='letterSpacing' in c,sp=fs*.1;
+    c.font=`800 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=sp+'px';const ax=ls?sp/2:0;
+    if(!dn1){c.fillStyle='#a6a6ae';c.fillText(lab,tx+ax,ty+1)}
+    c.fillStyle='#f6f6f8';c.fillText(lab,tx+ax,ty);
+    if(ls)c.letterSpacing='0px'}
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
     if(s.id==='mute'){c.fillText(muted?'×':'♪',s.x,s.y+1)}else if(s.id==='start')tri(c,s.x+BW*.002,s.y,BW*.011,1,'rgba(110,110,120,.9)');else{c.fillRect(s.x-BW*.009,s.y-BW*.01,BW*.006,BW*.02);c.fillRect(s.x+BW*.003,s.y-BW*.01,BW*.006,BW*.02)}}
