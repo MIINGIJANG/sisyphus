@@ -221,7 +221,7 @@ function resolveFall(){const h=fallHole;
 function pause(on){if(on&&state==='play'){state='pause';setHum(false)}else if(!on&&state==='pause')state='play'}
 
 // ---------- update ----------
-function control(){let dl=0,dr=0;if(keys.ArrowUp){dl--;dr--}if(keys.ArrowDown){dl++;dr++}if(keys.ArrowLeft){dl++;dr--}if(keys.ArrowRight){dl--;dr++}dl+=tin.l||0;dr+=tin.r||0;return[clamp(dl,-1,1),clamp(dr,-1,1)]}
+function control(){let dl=0,dr=0;if(keys.ArrowUp)dr--;if(keys.ArrowDown)dr++;if(keys.KeyW)dl--;if(keys.KeyS)dl++;if(keys.ArrowLeft){dl++;dr--}if(keys.ArrowRight){dl--;dr++}dl+=tin.l||0;dr+=tin.r||0;return[clamp(dl,-1,1),clamp(dr,-1,1)]}
 function moveBar(dl,dr,dt){const ol=bar.l,or=bar.r;bar.l=clamp(bar.l+dl*SPEED*dt,YMIN,REST);bar.r=clamp(bar.r+dr*SPEED*dt,YMIN,REST);
   const d=bar.l-bar.r;if(Math.abs(d)>MAXD){const ex=Math.abs(d)-MAXD,sg=Math.sign(d),ml=bar.l!==ol,mr=bar.r!==or;
     if(ml&&mr){bar.l-=sg*ex/2;bar.r+=sg*ex/2}else if(ml)bar.l-=sg*ex;else bar.r+=sg*ex}
@@ -504,13 +504,13 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 // no text-selection loupe, long-press menu, double-tap zoom or pinch on iOS
 for(const ev of ['touchstart','touchend'])addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 for(const ev of ['selectstart','gesturestart','gesturechange','dblclick'])addEventListener(ev,e=>e.preventDefault(),{passive:false});
-const KEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1};
+const KEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,KeyW:1,KeyS:1,Space:1};
 addEventListener('keydown',e=>{if(KEYS[e.code])e.preventDefault();keys[e.code]=true;if(e.repeat)return;audio();
-  if(e.code==='Space'||e.code==='Enter')press();
+  if(e.code==='Space'||e.code==='Enter'){slotDown=true;press()}
   else if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause(true);else if(state==='pause')pause(false)}
   else if(e.code==='KeyM')toggleMute()});
-addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;ptrs.clear();syncTouch();pause(true)});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'||e.code==='Enter')slotDown=false});
+addEventListener('blur',()=>{slotDown=false;for(const k in keys)keys[k]=false;ptrs.clear();syncTouch();pause(true)});
 addEventListener('resize',layout);
 
 let last=0,acc=0;
