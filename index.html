@@ -19,7 +19,7 @@ canvas{position:fixed;left:0;top:0;display:block;touch-action:none;image-renderi
 <canvas id="cv" aria-label="시시포스 게임 화면"></canvas>
 <script>
 {
-let W=400;const H=600,R=7,HOLE=14,FALL=12.5,SAFE=FALL+4.5,REST=580,YMIN=44,SPEED=105,MAXD=170,G=950,STEP=1/120,XMIN=R+12;let XMAX=W-R-12;
+let W=400;const H=600,R=9,HOLE=14,FALL=12.5,SAFE=FALL+4.5,REST=580,YMIN=44,SPEED=160,MAXD=220,G=950,STEP=1/120,XMIN=R+12;let XMAX=W-R-12;
 // pixel screen
 const SH=300,PX=0,PY=0,PH=300;let PW=200,SW=200;
 const C={k:'#0b0a12',n:'#1d1b2e',v:'#3a2c4d',m:'#6b3e4a',b:'#4f2c1f',o:'#8f4f2e',r:'#b8422f',e:'#e2683c',y:'#f2b544',s:'#f4dca0',c:'#fff4d6',d:'#4a4e5e',g:'#8b93a3',l:'#d4d9e2',w:'#ffffff',t:'#5fbf7a'};
@@ -72,7 +72,7 @@ function sphere(d,p){const c=mk(d,d),x=c.getContext('2d'),r=d/2;
   for(let j=0;j<d;j++)for(let i=0;i<d;i++){const dx=i+.5-r,dy=j+.5-r,q=Math.hypot(dx,dy);if(q>r)continue;let k;
     if(p[4]&&q>r-1)k=p[4];else{const l=(-dx-dy)/r,hd=Math.hypot(dx+r*.32,dy+r*.32);k=hd<r*.3?p[0]:l>.3?p[1]:l>-.5?p[2]:p[3]}
     x.fillStyle=C[k];x.fillRect(i,j,1,1)}return c}
-const BALL=sphere(8,['w','l','g','d','k']),BALL6=sphere(6,['l','g','g','d','k']),BALL4=sphere(4,['g','g','d','d']);
+const BALL=sphere(10,['w','l','g','d','k']),BALL6=sphere(8,['l','g','g','d','k']),BALL4=sphere(5,['g','g','d','d']);
 function ring(r1,r2,col){const n=Math.ceil(r2)*2+1,c=mk(n,n),x=c.getContext('2d'),o=Math.ceil(r2);x.fillStyle=C[col];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=Math.hypot(i-o,j-o);if(q>r1&&q<=r2)x.fillRect(i,j,1,1)}return c}
 const RINGS={};const ringOf=col=>RINGS[col]||(RINGS[col]=ring(8.3,10.2,col));
@@ -209,7 +209,7 @@ function drawScreen(){
   // ball
   if(ball.show&&state!=='reset'){const bx=ox+ball.x/2,by=oy+ball.y/2;
     if(state==='fall'){const p=fallT/.4,sp=p<.35?BALL6:p<.7?BALL4:null;if(sp)X.drawImage(sp,Math.round(bx-sp.width/2),Math.round(by-sp.height/2))}
-    else if(spawnT<1&&blink(12)){}else X.drawImage(BALL,Math.round(bx-4),Math.round(by-4))}
+    else if(spawnT<1&&blink(12)){}else X.drawImage(BALL,Math.round(bx-5),Math.round(by-5))}
   for(const p of parts){X.fillStyle=C[p.life>.4?'c':'y'];X.fillRect(Math.round(ox+p.x/2),Math.round(oy+p.y/2),1,1)}
   for(const t of texts)if(t.life>.15||blink(10))txt(X,t.t,ox+t.x/2,oy+t.y/2-3,t.col,{a:'c',ol:'k'});
   if(state==='title'||state==='over'||state==='pause'){X.drawImage(DIM,PX,PY);const top=state==='title'?PY+30:PY+102,bot=state==='title'?PY+228:PY+176;
