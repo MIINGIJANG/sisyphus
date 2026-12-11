@@ -311,7 +311,8 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   const g=c.createLinearGradient(0,0,vw,vh);g.addColorStop(0,'#f4dea0');g.addColorStop(.5,'#e2c17c');g.addColorStop(1,'#c9a05a');c.fillStyle=g;c.fillRect(0,0,vw,vh);
   const sh=c.createLinearGradient(0,0,vw,0);sh.addColorStop(0,'rgba(255,250,225,.35)');sh.addColorStop(.1,'rgba(255,250,225,0)');sh.addColorStop(.9,'rgba(90,60,15,0)');sh.addColorStop(1,'rgba(90,60,15,.18)');c.fillStyle=sh;c.fillRect(0,0,vw,vh);
   // the screen sits in a dark glass lip, sunk into the gold: a soft shadow along the gold's inner top/left edge and a light catch along the bottom/right
-  {const v=L.view,lip=L.KB,rad=lip*.9,x=v.x-lip,y=v.y-lip,w=v.w+2*lip,h=v.h+2*lip;
+  {// one corner radius for the bezel and every button: the pads' outer corners and START use .022*PB
+   const v=L.view,lip=L.KB,rad=.022*L.PB,x=v.x-lip,y=v.y-lip,w=v.w+2*lip,h=v.h+2*lip;
    rr(c,x-1.5,y-1.5,w+3,h+3,rad+1.5);c.fillStyle='rgba(255,246,214,.75)';c.fill();
    rr(c,x-1.5,y-1.5,w+1.5,h+1.5,rad+1.5);c.fillStyle='rgba(110,76,22,.55)';c.fill();
    rr(c,x,y,w,h,rad);c.fillStyle='#0b0a12';c.fill();
