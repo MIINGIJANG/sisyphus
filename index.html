@@ -73,6 +73,16 @@ function sphere(d,p){const c=mk(d,d),x=c.getContext('2d'),r=d/2;
     if(p[4]&&q>r-1)k=p[4];else{const l=(-dx-dy)/r,hd=Math.hypot(dx+r*.32,dy+r*.32);k=hd<r*.3?p[0]:l>.3?p[1]:l>-.5?p[2]:p[3]}
     x.fillStyle=C[k];x.fillRect(i,j,1,1)}return c}
 const BALL=sphere(10,['w','l','g','d','k']),BALL6=sphere(8,['l','g','g','d','k']),BALL4=sphere(5,['g','g','d','d']);
+// rolling ball: 16 frames with a dark seam through the center that turns with the ball (angle = distance / radius);
+// the shading and the white highlight stay put, toward the light at the upper left
+const ROLLF=16,BALLR=[];{const darker={w:'w',l:'g',g:'d',d:'k',k:'k'},p=['w','l','g','d','k'],d=10,r=5;
+  for(let f=0;f<ROLLF;f++){const c=mk(d,d),x=c.getContext('2d'),a=f/ROLLF*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+    for(let j=0;j<d;j++)for(let i=0;i<d;i++){const dx=i+.5-r,dy=j+.5-r,q=Math.hypot(dx,dy);if(q>r)continue;let k;
+      if(q>r-1)k='k';else{const l=(-dx-dy)/r,hd=Math.hypot(dx+r*.32,dy+r*.32);
+        if(hd<r*.3)k='w';else{k=l>.3?'l':l>-.5?'g':'d';
+          // rotate the pixel back into the ball's own frame; the seam is the line v=0 there, with a dot at one end so the turn reads one way
+          const u=ca*dx+sa*dy,v=-sa*dx+ca*dy;if(Math.abs(v)<.7||Math.hypot(u-2.6,v-1.4)<.8)k=darker[k]}}
+      x.fillStyle=C[k];x.fillRect(i,j,1,1)}BALLR.push(c)}}
 function ring(r1,r2,col){const n=Math.ceil(r2)*2+1,c=mk(n,n),x=c.getContext('2d'),o=Math.ceil(r2);x.fillStyle=C[col];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=Math.hypot(i-o,j-o);if(q>r1&&q<=r2)x.fillRect(i,j,1,1)}return c}
 const RINGS={};const ringOf=col=>RINGS[col]||(RINGS[col]=ring(8.3,10.2,col));
@@ -210,7 +220,7 @@ function drawScreen(){
   // ball
   if(ball.show&&state!=='reset'){const bx=ox+ball.x/2,by=oy+ball.y/2;
     if(state==='fall'){const p=fallT/.4,sp=p<.35?BALL6:p<.7?BALL4:null;if(sp)X.drawImage(sp,Math.round(bx-sp.width/2),Math.round(by-sp.height/2))}
-    else if(spawnT<1&&blink(12)){}else X.drawImage(BALL,Math.round(bx-5),Math.round(by-5))}
+    else if(spawnT<1&&blink(12)){}else{const f=((Math.round(ball.spin/(Math.PI*2)*ROLLF)%ROLLF)+ROLLF)%ROLLF;X.drawImage(BALLR[f],Math.round(bx-5),Math.round(by-5))}}
   for(const p of parts){X.fillStyle=C[p.life>.4?'c':'y'];X.fillRect(Math.round(ox+p.x/2),Math.round(oy+p.y/2),1,1)}
   for(const t of texts)if(t.life>.15||blink(10))txt(X,t.t,ox+t.x/2,oy+t.y/2-3,t.col,{a:'c',ol:'k'});
   if(state==='title'||state==='over'||state==='pause'){X.drawImage(DIM,PX,PY);const top=state==='title'?PY+30:PY+102,bot=state==='title'?PY+228:PY+176;
