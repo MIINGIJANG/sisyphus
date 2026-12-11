@@ -301,7 +301,7 @@ function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
   const Ln=Math.hypot(.45,.62,.64),Lx=-.45/Ln,Ly=-.62/Ln,Lz=.64/Ln,Hx=Lx,Hy=Ly,Hz=Lz+1,Hn=Math.hypot(Hx,Hy,Hz),e=.5/dpr;
   for(let py=0;py<S;py++)for(let px=0;px<S;px++){const x=(px+.5)/dpr-m-half,y=(py+.5)/dpr-m-half,d=-sdf(x,y),al=Math.min(1,Math.max(0,d*dpr+.5));if(al<=0)continue;
     const gx=(Z(x+e,y)-Z(x-e,y))/(2*e),gy=(Z(x,y+e)-Z(x,y-e))/(2*e),nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
-    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.26,ao=1-.2*bowl(x,y)/dip,I=(.5+.8*df)*ao,o=(py*S+px)*4;
+    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.26,ao=1-.06*bowl(x,y)/dip,I=(.64+.56*df)*ao,o=(py*S+px)*4;
     P[o]=Math.min(255,212*I+255*sp);P[o+1]=Math.min(255,168*I+240*sp);P[o+2]=Math.min(255,92*I+190*sp);P[o+3]=al*255}
   fx.putImageData(im,0,0);
   return keyK={BW,dpr,face,wall,m,half,cross}}
@@ -317,7 +317,7 @@ function startCache(S,BW,dpr){const key=[S.w,S.h,S.r,BW,dpr].join();if(startK&&s
   const Ln=Math.hypot(.45,.62,.64),Lx=-.45/Ln,Ly=-.62/Ln,Lz=.64/Ln,Hx=Lx,Hy=Ly,Hz=Lz+1,Hn=Math.hypot(Hx,Hy,Hz),e=.5/dpr;
   for(let py=0;py<H;py++)for(let px=0;px<W;px++){const x=(px+.5)/dpr-m-hw,y=(py+.5)/dpr-m-hh,d=-sdf(x,y),al=Math.min(1,Math.max(0,d*dpr+.5));if(al<=0)continue;
     const gx=(Z(x+e,y)-Z(x-e,y))/(2*e),gy=(Z(x,y+e)-Z(x,y-e))/(2*e),nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
-    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.26,ao=1-.2*bowl(x,y)/dip,I=(.5+.8*df)*ao,o=(py*W+px)*4;
+    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.26,ao=1-.06*bowl(x,y)/dip,I=(.64+.56*df)*ao,o=(py*W+px)*4;
     P[o]=Math.min(255,212*I+255*sp);P[o+1]=Math.min(255,168*I+240*sp);P[o+2]=Math.min(255,92*I+190*sp);P[o+3]=al*255}
   fx.putImageData(im,0,0);return startK={key,face,m}}
 let lastCtl='0,0',slotDown=false;const tlt={t:0,L:0,R:0};
