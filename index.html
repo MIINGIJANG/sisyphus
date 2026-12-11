@@ -157,7 +157,8 @@ function buildBg(){
 
 // ---------- game flow ----------
 const barY=x=>bar.l+(bar.r-bar.l)*x/W;
-function pickTarget(){let t;do t=1+Math.floor(Math.random()*10);while(t===target);target=t}
+// targets come only from holes 3..10: holes 1 and 2 sit just above the bar's start, too close to count as a climb
+function pickTarget(){let t;do t=3+Math.floor(Math.random()*8);while(t===target);target=t}
 function newGame(){audio();sfx.coin();sfx.start();target=0;seed=(Date.now()%100000)+7;holes=genBoard(seed);buildBg();pickTarget();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
 function placeBall(){ball.x=W/2;ball.vx=0;ball.show=true;spawnT=0;ball.y=barY(ball.x)-R}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),v=60+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.4})}}
