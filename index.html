@@ -348,9 +348,10 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
     c.drawImage(SK.face,S.x-SK.m,fy-SK.m,SK.face.width/dpr,SK.face.height/dpr);
     const fs=S.h*.62,lab=(state==='title'||state==='over')?'START':'SISYPHUS',tx=S.x+S.w/2,ty=fy+S.h/2+.4,ls='letterSpacing' in c,sp=fs*.1;
     c.font=`800 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=sp+'px';const ax=ls?sp/2:0;
-    // engraved: the lower inner edge catches light, the cut itself is black
-    c.fillStyle='rgba(255,244,205,.75)';c.fillText(lab,tx+ax+.5,ty+.7);
-    c.fillStyle='#2a1e08';c.fillText(lab,tx+ax,ty);
+    // engraved gold letters: the upper-left inner wall is in shade, the lower-right one catches light, the cut floor is a deeper gold
+    c.fillStyle='rgba(255,246,212,.9)';c.fillText(lab,tx+ax+.5,ty+.7);
+    c.fillStyle='rgba(105,72,20,.9)';c.fillText(lab,tx+ax-.5,ty-.6);
+    c.fillStyle='#c8984c';c.fillText(lab,tx+ax,ty);
     if(ls)c.letterSpacing='0px'}
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
