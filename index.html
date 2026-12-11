@@ -73,9 +73,12 @@ const KF={"h":14,"g":{"막":[16,"3f84208420842087208420841f84000400001ffc0004000
 function kglyph(ch,col){const key=ch+col;let g=kcache.get(key);if(g)return g;const e=KF.g[ch];if(!e)return null;const w=e[0],hx=e[1];g=mk(w,KF.h);const x=g.getContext('2d');x.fillStyle=C[col];
   for(let i=0;i<w*KF.h;i++)if(parseInt(hx[i>>2],16)&(8>>(i&3)))x.fillRect(i%w,(i/w)|0,1,1);kcache.set(key,g);return g}
 const kadv=ch=>ch===' '?5:ch.charCodeAt(0)<128?6:KF.g[ch]?KF.g[ch][0]+1:6;
-const ktw=s=>[...s].reduce((a,ch)=>a+kadv(ch),0)-1;
-function ktxt(c,str,x,y,col,o){o=o||{};const x0=Math.round(o.a==='c'?x-ktw(str)/2:x),y0=Math.round(y);
-  const run=(col,dx,dy)=>{let px=x0;for(const ch of str){if(ch!==' '){const g=ch.charCodeAt(0)<128?glyph('b',ch,col):kglyph(ch,col);if(g)c.drawImage(g,px+dx,y0+dy+(ch.charCodeAt(0)<128?4:0))}px+=kadv(ch)}};
+// big:true draws ASCII letters at twice the size, so a Latin word matches the height of the Hangul around it
+const kadv2=(ch,big)=>big&&ch!==' '&&ch.charCodeAt(0)<128?12:kadv(ch);
+const ktw=(s,big)=>[...s].reduce((a,ch)=>a+kadv2(ch,big),0)-1;
+function ktxt(c,str,x,y,col,o){o=o||{};const big=!!o.big,x0=Math.round(o.a==='c'?x-ktw(str,big)/2:x),y0=Math.round(y);
+  const run=(col,dx,dy)=>{let px=x0;for(const ch of str){if(ch!==' '){const a=ch.charCodeAt(0)<128,g=a?glyph('b',ch,col):kglyph(ch,col);
+    if(g){if(a&&big)c.drawImage(g,px+dx,y0+dy,g.width*2,g.height*2);else c.drawImage(g,px+dx,y0+dy+(a?4:0))}}px+=kadv2(ch,big)}};
   if(o.ol)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])run(o.ol,dx,dy);run(col,0,0)}
 
 // ---------- pixel sprites ----------
@@ -265,17 +268,17 @@ function drawScreen(){
     else if(spawnT<1&&blink(12)){}else{const f=((Math.round(ball.spin/(Math.PI*2)*ROLLF)%ROLLF)+ROLLF)%ROLLF;X.drawImage(BALLR[f],Math.round(bx-5),Math.round(by-5))}}
   for(const p of parts){X.fillStyle=C[p.life>.4?'c':'y'];X.fillRect(Math.round(ox+p.x/2),Math.round(oy+p.y/2),1,1)}
   for(const t of texts)if(t.life>.15||blink(10))txt(X,t.t,ox+t.x/2,oy+t.y/2-3,t.col,{a:'c',ol:'k'});
-  if(state==='title'||state==='over'||state==='pause'){if(state!=='title')X.drawImage(DIM,PX,PY);const top=state==='title'?PY+18:PY+102,bot=state==='title'?PY+248:PY+176;
+  if(state==='title'||state==='over'||state==='pause'){if(state!=='title')X.drawImage(DIM,PX,PY);const top=state==='title'?PY+18:PY+102,bot=state==='title'?PY+218:PY+176;
     X.fillStyle=C.k;X.globalAlpha=state==='title'?.5:1;X.fillRect(PX+10,top,PW-20,bot-top);X.globalAlpha=1;X.fillStyle=C.d;X.fillRect(PX+10,top,PW-20,1);X.fillRect(PX+10,bot-1,PW-20,1);X.fillRect(PX+10,top,1,bot-top);X.fillRect(PX+PW-11,top,1,bot-top);overlay()}
   X.restore()}
 function overlay(){const cx=PX+PW/2;let y=PY+28;
   const L=(s,col,o)=>{txt(X,s,cx,y,col,Object.assign({a:'c',ol:'k'},o||{}));y+=((o&&o.z)||1)*7+5};
-  const K=(s,col)=>{ktxt(X,s,cx,y,col,{a:'c',ol:'k'});y+=16};
-  if(state==='title'){L('SISYPHUS','y',{z:2});y+=4;X.drawImage(SISY,cx-16,y,32,24);y+=32;
+  const K=(s,col,big)=>{ktxt(X,s,cx,y,col,{a:'c',ol:'k',big});y+=16};
+  if(state==='title'){L('SISYPHUS','y',{z:2});y+=6;
     K('막대를 들어 올려','c');K('빛나는 구멍에','y');K('구슬을 넣으세요','c');y+=4;K('다른 구멍에 빠지면','s');K('처음부터 다시','s');y+=6;
     if(isTouch){K('왼쪽 키  막대 왼쪽','s');K('오른쪽 키  막대 오른쪽','s')}else{K('< >  기울이기','s');K('^ _  올리기 내리기','s')}
-    y+=6;if(blink(1.6))K(isTouch?'화면을 누르세요':'시작을 누르세요','y')}
-  else{y=PY+108;K('일시정지','y');y+=10;if(blink(1.6))K(isTouch?'화면을 누르세요':'시작을 누르세요','c')}}
+    y+=6;if(blink(1.6))K('START를 누르세요','y',1)}
+  else{y=PY+108;K('일시정지','y');y+=10;if(blink(1.6))K('START를 누르세요','c',1)}}
 
 // ---------- handheld body (vector) ----------
 const body=mk(1,1),wide=mk(1,1);let L={};
