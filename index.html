@@ -235,19 +235,20 @@ const barV={l:0,r:0};
 function barFall(dt,sound=true){let done=true;for(const k of['l','r']){if(bar[k]>=REST&&barV[k]===0)continue;
     barV[k]+=1500*dt;bar[k]+=barV[k]*dt;if(bar[k]>=REST){bar[k]=REST;if(barV[k]>220){if(sound)clack(Math.min(.5,barV[k]/1800));barV[k]*=-.25}else barV[k]=0}
     if(bar[k]<REST||barV[k]!==0)done=false}return done}
-let demo='roll',demoLift=0,demoIn=1,demoFrom={l:REST,r:REST},demoT=0,demoX0=0,demoDir=1,demoGo=0,demoPh=0;
+let demoAway=false,demo='roll',demoLift=0,demoIn=1,demoFrom={l:REST,r:REST},demoT=0,demoX0=0,demoDir=1,demoGo=0,demoPh=0;
+function demoSkip(){if(!demoAway&&(!fallHole||Math.abs(ball.x-fallHole.x)>3*FALL))demoAway=true;return demoAway?null:fallHole}
 function demoHole(skip){for(const h of holes)if(h!==skip&&Math.hypot(ball.x-h.x,ball.y-h.y)<FALL){demo='fall';fallT=0;fallHole=h;ball.vx=0;return true}return false}
-function demoStep(dt){const sw=26*Math.sin(time*.8+demoPh),set=()=>{demoIn=Math.min(1,demoIn+dt/2.5);const e=demoIn*demoIn*(3-2*demoIn);
+function demoStep(dt){const sw=22*Math.sin(time*.3+demoPh),set=()=>{demoIn=Math.min(1,demoIn+dt/2.5);const e=demoIn*demoIn*(3-2*demoIn);
     bar.l=demoFrom.l+e*(Math.max(YMIN,REST-30-demoLift-sw)-demoFrom.l);bar.r=demoFrom.r+e*(Math.max(YMIN,REST-30-demoLift+sw)-demoFrom.r)};
-  if(demo==='roll'){demoLift=Math.min(REST-30-YMIN-30,demoLift+7*dt);set();roll(dt,false);demoHole()}
+  if(demo==='roll'){demoLift=Math.min(REST-30-YMIN-30,demoLift+3*dt);set();roll(dt,false);demoHole(demoSkip())}
   else if(demo==='fall'){fallT+=dt;const p=Math.min(1,fallT/.4);ball.x+=(fallHole.x-ball.x)*p*.35;ball.y+=(fallHole.y-ball.y)*p*.35;if(fallT>=.4){demo='sink';ball.show=false}}
-  else if(demo==='sink'){if(barFall(dt,false)){demoLift=0;demo='drop';ball.show=true;ball.x=clamp(fallHole.x,XMIN,XMAX);ball.vx=0;ball.y=-24;ball.vy=0}}
+  else if(demo==='sink'){if(barFall(dt,false)){demoLift=0;demo='drop';demoAway=false;ball.show=true;ball.x=clamp(fallHole.x,XMIN,XMAX);ball.vx=0;ball.y=-24;ball.vy=0}}
   else if(demo==='drop'){bar.l=bar.r=REST;ball.vy+=1500*dt;ball.y+=ball.vy*dt;ball.spin+=dt*3;const fl=barY(ball.x)-R;
-    if(ball.y>=fl){ball.y=fl;if(ball.vy>260)ball.vy*=-.3;else{ball.vy=0;demo='tilt';demoT=0;demoX0=ball.x;demoDir=(ball.x<W/2?1:-1)*(Math.random()<.75?1:-1);demoGo=W*(.2+Math.random()*.45);ball.vx=demoDir*150}}}
+    if(ball.y>=fl){ball.y=fl;if(ball.vy>260)ball.vy*=-.3;else{ball.vy=0;demo='tilt';demoT=0;demoX0=ball.x;demoDir=(ball.x<W/2?1:-1)*(Math.random()<.75?1:-1);demoGo=W*(.2+Math.random()*.45);{const room=d=>d>0?XMAX-ball.x:ball.x-XMIN;if(room(demoDir)<demoGo+40)demoDir=-demoDir;demoGo=Math.max(60,Math.min(demoGo,room(demoDir)-30))}ball.vx=demoDir*80}}}
   // after landing, the ball is flicked sideways and the bar tips hard so it rolls well away from the hole it just came out of, then the climb starts from there
-  else if(demo==='tilt'){demoT+=dt;const tl=demoDir>0?REST-160:REST,tr=demoDir>0?REST:REST-160,st=140*dt;
-    bar.l+=clamp(tl-bar.l,-st,st);bar.r+=clamp(tr-bar.r,-st,st);roll(dt,false);if(demoHole(fallHole))return;
-    if(Math.abs(ball.x-demoX0)>demoGo||ball.x<=XMIN+1||ball.x>=XMAX-1||demoT>4){demo='roll';demoLift=0;demoIn=0;demoPh=Math.random()*6.28;demoFrom={l:bar.l,r:bar.r}}}}
+  else if(demo==='tilt'){demoT+=dt;const tl=demoDir>0?REST-160:REST,tr=demoDir>0?REST:REST-160,st=50*dt;
+    bar.l+=clamp(tl-bar.l,-st,st);bar.r+=clamp(tr-bar.r,-st,st);roll(dt,false);if(demoHole(demoSkip()))return;
+    if(Math.abs(ball.x-demoX0)>demoGo||ball.x<=XMIN+1||ball.x>=XMAX-1||demoT>7){demo='roll';demoLift=0;demoIn=0;demoPh=Math.random()*6.28;demoFrom={l:bar.l,r:bar.r}}}}
 function update(dt){time+=dt;
   // the screen opens on a 5 second white logo screen, then the start screen
   if(state==='boot'){bootT+=dt;if(bootT>=5)state='title';return}spawnT=Math.min(1,spawnT+dt*3);
@@ -292,7 +293,7 @@ function drawScreen(){
     else if(spawnT<1&&blink(12)){}else{const f=((Math.round(ball.spin/(Math.PI*2)*ROLLF)%ROLLF)+ROLLF)%ROLLF;X.drawImage(BALLR[f],Math.round(bx-5),Math.round(by-5))}}
   for(const p of parts){X.fillStyle=C[p.life>.4?'c':'y'];X.fillRect(Math.round(ox+p.x/2),Math.round(oy+p.y/2),1,1)}
   for(const t of texts)if(t.life>.15||blink(10))txt(X,t.t,ox+t.x/2,oy+t.y/2-3,t.col,{a:'c',ol:'k'});
-  if(state==='title'||state==='over'||state==='pause'){if(state!=='title')X.drawImage(DIM,PX,PY);const top=state==='title'?PY+PH/2-38:PY+102,bot=state==='title'?PY+PH/2+38:PY+176,bx=state==='title'?4:10;
+  if(state==='title'||state==='over'||state==='pause'){if(state!=='title')X.drawImage(DIM,PX,PY);const top=state==='title'?PY+PH/2-38:PY+102,bot=state==='title'?PY+PH/2+37:PY+176,bx=state==='title'?4:10;
     X.fillStyle=C.k;X.globalAlpha=state==='title'?.5:1;X.fillRect(PX+bx,top,PW-2*bx,bot-top);X.globalAlpha=1;X.fillStyle=C.d;X.fillRect(PX+bx,top,PW-2*bx,1);X.fillRect(PX+bx,bot-1,PW-2*bx,1);X.fillRect(PX+bx,top,1,bot-top);X.fillRect(PX+PW-bx-1,top,1,bot-top);overlay()}
   X.restore()}
 function overlay(){const cx=PX+PW/2;let y=PY+28;
@@ -300,8 +301,8 @@ function overlay(){const cx=PX+PW/2;let y=PY+28;
   const K=(s,col,z)=>{ktxt(X,s,cx,y,col,{a:'c',ol:'k',z});y+=16*(z||1)};
   // one line in several colours, centred as a whole
   const KS=parts=>{const all=parts.map(p=>p[0]).join('');let x=Math.round(cx-ktw(all)/2);for(const[t,col]of parts){ktxt(X,t,x,y,col,{ol:'k'});x+=ktw(t)+1}y+=16};
-  if(state==='title'){y=PY+PH/2-28;
-    K('막대를 들어 올려 구슬을','c');KS([['빛나는 구멍','y'],['에 넣으세요','c']]);y+=8;
+  if(state==='title'){y=PY+PH/2-26;
+    K('막대를 들어 올려 구슬을','c');KS([['빛나는 구멍',blink(3)?'y':'s'],['에 넣으세요','c']]);y+=7;
     if(blink(1.6))K('START','y')}
   else{y=PY+108;K('일시정지','y');y+=10;if(blink(1.6))K('START를 누르세요','c')}}
 
