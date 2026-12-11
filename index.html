@@ -117,7 +117,7 @@ function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioConte
 function tone(f,d,type,v,f2,delay){if(muted||!ac)return;const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.08,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}
 function clack(v,delay){if(muted||!ac)return;const t=ac.currentTime+(delay||0),len=Math.floor(ac.sampleRate*.05),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1800;g.gain.value=v||.4;s.connect(f).connect(g).connect(ac.destination);s.start(t)}
 const sfx={
-  coin(){clack(.5);tone(988,.07,'square',.07,0,.05);tone(1319,.3,'square',.07,0,.12)},
+  coin(){tone(988,.07,'square',.07,0,.05);tone(1319,.3,'square',.07,0,.12)},
   start(){[523,659,784,1047].forEach((f,i)=>tone(f,.1,'square',.06,0,.45+i*.08))},
   goal(){clack(.5);[784,988,1175,1568].forEach((f,i)=>tone(f,.12,'square',.07,0,.05+i*.08))},
   fall(){clack(.35);tone(420,.35,'triangle',.1,110,.02)},
@@ -356,9 +356,14 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
     if(s.id==='mute'){c.fillText(muted?'×':'♪',s.x,s.y+1)}else if(s.id==='start')tri(c,s.x+BW*.002,s.y,BW*.011,1,'rgba(110,110,120,.9)');else{c.fillRect(s.x-BW*.009,s.y-BW*.01,BW*.006,BW*.02);c.fillRect(s.x+BW*.003,s.y-BW*.01,BW*.006,BW*.02)}}
-  const s=a+','+b;if(s!==lastCtl){const[pa,pb]=lastCtl.split(',').map(Number);lastCtl=s;if((a&&a!==pa)||(b&&b!==pb))clack(.12)}}
+  lastCtl=a+','+b}
 
 // ---------- input ----------
+// haptic tick on a press: Android uses vibrate; iOS Safari (18+) has no vibrate, but toggling a hidden switch checkbox gives a system tick
+let hapEl=null;
+function haptic(){try{if(navigator.vibrate){navigator.vibrate(12);return}
+  if(!hapEl){hapEl=document.createElement('label');hapEl.setAttribute('aria-hidden','true');hapEl.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');hapEl.appendChild(i);document.head.appendChild(hapEl)}
+  hapEl.click()}catch(_){}}
 function toggleMute(){muted=!muted;store.set('summit-mute',muted?'1':'0');if(muted)setHum(false);else audio()}
 const press=()=>{if(state==='title'||state==='over')newGame();else if(state==='pause')pause(false)};
 const ptrs=new Map();let downSmall=null,downT=0;
@@ -376,10 +381,10 @@ function hit(p){const{BW,dp,fb}=L,R=BW*.19;
   if(p.y<L.ctrlTop)return{screen:1};return null}
 function smallAct(id){downSmall=id;downT=time;if(id==='mute')toggleMute();else if(id==='start'){if(state==='play')pause(true);else press()}else{if(state==='play')pause(true);else if(state==='pause')pause(false)}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();const p=pt(e),h=hit(p);if(!h)return;
-  if(h.slot){slotDown=true;press();return}
-  if(h.small)return smallAct(h.small);if(h.screen){if(state!=='play')press();return}
-  ptrs.set(e.pointerId,{side:h.side,cx:h.cx,cy:h.cy,dy:p.y-h.cy,dir:dirOf(p,h.cx,h.cy,h.side)});syncTouch();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;{const pp=pt(e);q.dy=pp.y-q.cy;q.dir=dirOf(pp,q.cx,q.cy,q.side)}syncTouch()});
+  if(h.slot){slotDown=true;haptic();press();return}
+  if(h.small){haptic();return smallAct(h.small)}if(h.screen){if(state!=='play')press();return}
+  {const dir=dirOf(p,h.cx,h.cy,h.side);ptrs.set(e.pointerId,{side:h.side,cx:h.cx,cy:h.cy,dy:p.y-h.cy,dir});if(dir)haptic()}syncTouch();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;{const pp=pt(e),nd=dirOf(pp,q.cx,q.cy,q.side);q.dy=pp.y-q.cy;if(nd&&nd!==q.dir)haptic();q.dir=nd}syncTouch()});
 const lift=e=>{if(ptrs.delete(e.pointerId))syncTouch()};
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,lift));
 addEventListener('pointerup',()=>{downSmall=null;slotDown=false});
