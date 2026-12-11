@@ -241,7 +241,7 @@ function demoStep(dt){const sw=26*Math.sin(time*.8),set=()=>{demoIn=Math.min(1,d
     for(const h of holes)if(Math.hypot(ball.x-h.x,ball.y-h.y)<FALL){demo='fall';fallT=0;fallHole=h;ball.vx=0;break}}
   else if(demo==='fall'){fallT+=dt;const p=Math.min(1,fallT/.4);ball.x+=(fallHole.x-ball.x)*p*.35;ball.y+=(fallHole.y-ball.y)*p*.35;set();if(fallT>=.4){demo='sink';ball.show=false}}
   else if(demo==='sink'){if(barFall(dt,false)){demoLift=0;demoIn=0;demo='drop';ball.show=true;ball.x=XMIN+30+Math.random()*(XMAX-XMIN-60);ball.vx=0;ball.y=-24;ball.vy=0}}
-  else if(demo==='drop'){set();ball.vy+=1500*dt;ball.y+=ball.vy*dt;ball.spin+=dt*3;const fl=barY(ball.x)-R;
+  else if(demo==='drop'){bar.l=bar.r=REST;ball.vy+=1500*dt;ball.y+=ball.vy*dt;ball.spin+=dt*3;const fl=barY(ball.x)-R;
     if(ball.y>=fl){ball.y=fl;if(ball.vy>260)ball.vy*=-.3;else{ball.vy=0;demo='roll'}}}}
 function update(dt){time+=dt;
   // the screen opens on a 5 second white logo screen, then the start screen
