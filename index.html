@@ -274,7 +274,12 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
   const T=.04*BW,kr=.072*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
-  const stick=(p,o)=>{const y=p.y+o;c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle='#fbfbfb';c.fill();};
+  const stick=(p,o)=>{const y=p.y+o;
+    const sh=c.createRadialGradient(p.x+kr*.12,y+kr*.28,kr*.2,p.x+kr*.12,y+kr*.28,kr*1.25);sh.addColorStop(0,'rgba(40,40,55,.28)');sh.addColorStop(1,'rgba(40,40,55,0)');c.beginPath();c.arc(p.x+kr*.12,y+kr*.28,kr*1.25,0,7);c.fillStyle=sh;c.fill();
+    const g=c.createRadialGradient(p.x-kr*.38,y-kr*.42,kr*.04,p.x-kr*.1,y-kr*.12,kr*1.12);g.addColorStop(0,'#ffffff');g.addColorStop(.25,'#fafafa');g.addColorStop(.6,'#e2e2e6');g.addColorStop(.85,'#bdbdc4');g.addColorStop(1,'#a9a9b1');
+    c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle=g;c.fill();
+    const rf=c.createRadialGradient(p.x+kr*.3,y+kr*.55,kr*.05,p.x+kr*.3,y+kr*.55,kr*.5);rf.addColorStop(0,'rgba(255,255,255,.35)');rf.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rf;c.beginPath();c.arc(p.x,y,kr,0,7);c.fill();
+    const hl=c.createRadialGradient(p.x-kr*.36,y-kr*.4,0,p.x-kr*.36,y-kr*.4,kr*.32);hl.addColorStop(0,'rgba(255,255,255,1)');hl.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hl;c.beginPath();c.arc(p.x,y,kr,0,7);c.fill()};
   stick(dp,off.L??a*T*.8);stick(fb,off.R??b*T*.8);
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
