@@ -245,8 +245,10 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   const ww=Math.max(SW,Math.ceil(aw*dpr/k/2)*2);if(ww!==wide.width)buildWide(ww);const sw=SW*k,sh=SH*k,sx=Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-sw/2),sy=Math.round((ctrlTop-gap)*dpr-sh);
   // pads: outer side gap is half of the gaps above (to the game screen) and below (to the phone screen's bottom),
   // measured from the pad's visible box (cross half-size A, plus the 3px raised side below)
-  const padPos=()=>{const A=.145*BW,D=3,top=ctrlTop-gap,g=(vh-top-(2*A+D))/2,y=top+g+A+D/2;return{dp:{x:sa.l+g/2+A,y},fb:{x:vw-sa.r-g/2-A,y}}};
-  const P=padPos(),sW=BW*.3,sH=BW*.064,slot={x:vw/2-sW/2,y:P.dp.y+.145*BW+1.5-3-sH,w:sW,h:sH,r:sH*.25};
+  // the gap G (half of what the gaps above/below were at the base size) is used on all sides: top, bottom and outer side;
+  // the cross grows to fill the height, and PB is the size the pads are drawn at (cross half-size A=.145*PB)
+  const padPos=()=>{const A0=.145*BW,D=3,top=ctrlTop-gap,G=(vh-top-(2*A0+D))/4,A=(vh-top-D-2*G)/2,y=top+G+A+D/2;return{PB:A/.145,dp:{x:sa.l+G+A,y},fb:{x:vw-sa.r-G-A,y}}};
+  const P=padPos(),sW=BW*.3,sH=BW*.064,slot={x:vw/2-sW/2,y:P.dp.y+.145*P.PB+1.5-3-sH,w:sW,h:sH,r:sH*.25};
   L={slot,ww,wx:Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-ww*k/2),vw,vh,dpr,BW,ox,yc,ctrlTop,sa,k,sw,sh,sx,sy,scr:{x:sx/dpr,y:sy/dpr,w:sw/dpr,h:sh/dpr},
     ...P,small:[]};
   buildBody()}
@@ -322,15 +324,15 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
-  const A=.145*BW,D=3,K=keyCache(BW,dpr),M=K.m;
+  const PB=L.PB,A=.145*PB,D=3,K=keyCache(PB,dpr),M=K.m;
   // a rigid cross rocking on a center pivot: the pressed end sinks and narrows (farther away),
   // the other end rises and widens; drawn row by row so the face keeps its shape (no squash)
   const rows=(img,x,y,v,lift)=>{const n=40,H=img.height,Wd=img.width,hh=H/n,q=.1,k=.05;
     for(let r=0;r<n;r++){const sy=r*hh,ly=(sy+hh/2)/dpr-M,yy=(ly-K.half)/A,sx=1-v*q*yy,dy=(ly-K.half)*(1+v*k)+K.half+lift;
       const dw=Wd/dpr*sx;c.drawImage(img,0,sy,Wd,hh+1,x-dw/2,y-M-K.half+dy-.0,dw,hh/dpr*(1+v*k)+.6)}};
   const pad=(p,v)=>{const Y=-D/2;
-    c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=BW*.06*dpr;c.shadowOffsetX=BW*.019*dpr;c.shadowOffsetY=BW*.026*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
-    c.save();c.shadowColor='rgba(80,52,10,.55)';c.shadowBlur=BW*.008*dpr;c.shadowOffsetX=BW*.002*dpr;c.shadowOffsetY=BW*.003*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=PB*.06*dpr;c.shadowOffsetX=PB*.019*dpr;c.shadowOffsetY=PB*.026*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(80,52,10,.55)';c.shadowBlur=PB*.008*dpr;c.shadowOffsetX=PB*.002*dpr;c.shadowOffsetY=PB*.003*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
     // side wall: stacked layers from the base up to the tilted face
     for(let f=1;f>0;f-=1/10){rows(K.wall,p.x,p.y+Y,v*(1-f),D*f)}
     rows(K.face,p.x,p.y+Y,v,0)};
@@ -373,9 +375,9 @@ function syncTouch(){let l=0,r=0;for(const p of ptrs.values()){const d=p.dir;
     if(d==='u'||d==='d'){const v=d==='u'?-1:1;if(p.side==='L')l+=v;else r+=v}else if(d==='l'){l++;r--}else if(d==='r'){l--;r++}}
   tin.l=l;tin.r=r}
 const pt=e=>({x:e.clientX,y:e.clientY});
-function hit(p){const{BW,dp,fb}=L,R=BW*.19;
-  if(Math.abs(p.x-dp.x)<BW*.15&&Math.abs(p.y-dp.y)<BW*.21)return{side:'L',cx:dp.x,cy:dp.y};
-  if(Math.abs(p.x-fb.x)<BW*.15&&Math.abs(p.y-fb.y)<BW*.21)return{side:'R',cx:fb.x,cy:fb.y};
+function hit(p){const{BW,PB,dp,fb}=L,R=BW*.19;
+  if(Math.abs(p.x-dp.x)<PB*.15&&Math.abs(p.y-dp.y)<PB*.21)return{side:'L',cx:dp.x,cy:dp.y};
+  if(Math.abs(p.x-fb.x)<PB*.15&&Math.abs(p.y-fb.y)<PB*.21)return{side:'R',cx:fb.x,cy:fb.y};
   {const S=L.slot,m=6;if(p.x>S.x-m&&p.x<S.x+S.w+m&&p.y>S.y-m&&p.y<S.y+S.h+m)return{slot:1}}
   for(const s of L.small)if(Math.hypot(p.x-s.x,p.y-s.y)<BW*.065)return{small:s.id};
   if(p.y<L.ctrlTop)return{screen:1};return null}
