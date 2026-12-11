@@ -259,6 +259,9 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   const well=(x,y,r)=>{c.beginPath();c.arc(x,y+r*.06,r*1.12,0,7);c.fillStyle='rgba(70,70,80,.16)';c.fill();c.beginPath();c.arc(x,y-r*.04,r*1.1,0,7);c.fillStyle='rgba(255,255,255,.7)';c.fill()};
   const{dp,fb}=L;
 
+  for(const p of[dp,fb]){const r=.165*BW;c.beginPath();c.arc(p.x,p.y,r+BW*.008,0,7);c.fillStyle='rgba(255,255,255,.75)';c.fill();
+    const sg=c.createLinearGradient(0,p.y-r,0,p.y+r);sg.addColorStop(0,'#c2c2c6');sg.addColorStop(.5,'#d8d8db');sg.addColorStop(1,'#e6e6e8');c.beginPath();c.arc(p.x,p.y,r,0,7);c.fillStyle=sg;c.fill();
+    c.strokeStyle='rgba(60,60,70,.22)';c.lineWidth=1;c.beginPath();c.arc(p.x,p.y,r-.5,0,7);c.stroke()}
   for(const s of L.small)well(s.x,s.y,.028*BW);
   [['소리','mute'],['시작','start'],['멈춤','pause']].forEach(([t],i)=>engrave(c,t,L.small[i].x,L.small[i].y+BW*.058,BW*.026));
 }
@@ -274,7 +277,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
-  const T=.11*BW,kr=.075*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
+  const T=.09*BW,kr=.072*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
   const stick=(p,o)=>{const y=p.y+o;c.beginPath();c.ellipse(p.x,y+kr*.22,kr*.95,kr*.75,0,0,7);c.fillStyle='rgba(40,40,50,.22)';c.fill();
     const g=c.createRadialGradient(p.x-kr*.35,y-kr*.4,kr*.1,p.x,y,kr);g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#f1f1f0');g.addColorStop(1,'#cfcfd3');
     c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle=g;c.fill();c.strokeStyle='rgba(80,80,90,.28)';c.lineWidth=1;c.stroke();
