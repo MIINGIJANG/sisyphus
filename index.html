@@ -245,7 +245,7 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   // pads: equal gaps on the outer side, above (to the game screen) and below (to the phone screen's bottom),
   // measured from the pad's visible box (cross half-size A, plus the 3px raised side below)
   const padPos=()=>{const A=.145*BW,D=3,top=ctrlTop-gap,g=(vh-top-(2*A+D))/2,y=top+g+A+D/2;return{dp:{x:sa.l+g+A,y},fb:{x:vw-sa.r-g-A,y}}};
-  const P=padPos(),sW=BW*.23,sH=BW*.046,slot={x:vw/2-sW/2,y:P.dp.y+.145*BW+1.5-sH,w:sW,h:sH,r:sH*.25};
+  const P=padPos(),sW=BW*.23,sH=BW*.046,slot={x:vw/2-sW/2,y:P.dp.y+.145*BW+1.5-3-sH,w:sW,h:sH,r:sH*.25};
   L={slot,ww,wx:Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-ww*k/2),vw,vh,dpr,BW,ox,yc,ctrlTop,sa,k,sw,sh,sx,sy,scr:{x:sx/dpr,y:sy/dpr,w:sw/dpr,h:sh/dpr},
     ...P,small:[]};
   buildBody()}
@@ -271,19 +271,6 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   const hi=c.createLinearGradient(0,p.y,0,p.y+r);hi.addColorStop(0,'rgba(255,255,255,0)');hi.addColorStop(1,'rgba(255,255,255,.75)');
   c.beginPath();c.arc(p.x,p.y,r,0,7);c.arc(p.x,p.y-r*.08,r*.97,0,7,true);c.fillStyle=hi;c.fill();c.restore()};
   for(const s of L.small)well(s.x,s.y,.028*BW);
-  // one engraved slot, centered, its bottom edge level with the pads. bottom edge, sunk 1px into the surface, rounded rectangle
-  {const{x,y,w:sw,h:shh,r}=L.slot,dep=1;{
-     // floor of the slot
-     const fl=c.createLinearGradient(0,y,0,y+shh);fl.addColorStop(0,'#0d0d0f');fl.addColorStop(1,'#141416');c.fillStyle=fl;rr(c,x,y,sw,shh,r);c.fill();
-     // the far (upper) inner wall, 1px tall, seen from above
-     c.save();rr(c,x,y,sw,shh,r);c.clip();
-     const wl=c.createLinearGradient(0,y,0,y+dep);wl.addColorStop(0,'#000000');wl.addColorStop(1,'#0c0c0e');c.fillStyle=wl;
-     c.beginPath();c.rect(x-1,y-1,sw+2,dep+1);c.clip();c.beginPath();c.rect(x-1,y-1,sw+2,dep+1);rr(c,x,y+dep,sw,shh,r);c.fill('evenodd');
-     c.restore();
-     // thin outline of the plate
-     rr(c,x+.25,y+.25,sw-.5,shh-.5,r);c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=.5;c.stroke();
-     // lit lower lip where the surface meets the slot
-     c.beginPath();c.moveTo(x+r,y+shh+.75);c.lineTo(x+sw-r,y+shh+.75);c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=1;c.stroke();}}
 }
 function goldBtn(c,x,y,r,down){const g=c.createRadialGradient(x-r*.35,y-r*.45,r*.1,x,y,r);
   if(down){g.addColorStop(0,'#e8e8ea');g.addColorStop(1,'#c4c4c8')}else{g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#f1f1f0');g.addColorStop(1,'#d4d4d6')}
@@ -335,13 +322,18 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const now=Date.now(),tdt=Math.min(.05,(now-(tlt.t||now))/1000);tlt.t=now;const ease=Math.min(1,tdt*22);
   tlt.L+=(a-tlt.L)*ease;tlt.R+=(b-tlt.R)*ease;if(Math.abs(tlt.L)<.002)tlt.L=0;if(Math.abs(tlt.R)<.002)tlt.R=0;
   pad(dp,tlt.L);pad(fb,tlt.R);
-  // raised letters in the slot (1px up): START before the game, SISYPHUS once it starts; pressing sinks them 1px
-  {const S=L.slot,dn1=slotDown?1:0,fs=S.h*.7,lab=(state==='title'||state==='over')?'START':'SISYPHUS',
-    tx=S.x+S.w/2,ty=S.y+S.h/2+.4+dn1,ls='letterSpacing' in c,sp=fs*.1;
+  // START key: a black box raised 3px like the pads, with black letters cut 1px into its top.
+  // It reads START before the game and SISYPHUS once it starts; pressing sinks it 2px.
+  {const S=L.slot,D3=3,off=slotDown?2:0,fy=S.y+off;
+    c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=BW*.03*dpr;c.shadowOffsetY=BW*.012*dpr;c.fillStyle='#0b0b0c';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
+    c.fillStyle='#101012';rr(c,S.x,fy+1,S.w,S.y+D3-fy-1+S.h,S.r);c.fill();
+    const fg=c.createLinearGradient(0,fy,0,fy+S.h);fg.addColorStop(0,'#3b3b3f');fg.addColorStop(1,'#26262a');c.fillStyle=fg;rr(c,S.x,fy,S.w,S.h,S.r);c.fill();
+    c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=.6;c.beginPath();c.moveTo(S.x+S.r,fy+.3);c.lineTo(S.x+S.w-S.r,fy+.3);c.stroke();
+    const fs=S.h*.62,lab=(state==='title'||state==='over')?'START':'SISYPHUS',tx=S.x+S.w/2,ty=fy+S.h/2+.4,ls='letterSpacing' in c,sp=fs*.1;
     c.font=`800 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=sp+'px';const ax=ls?sp/2:0;
-    //     // white letters raised 1px off the black plate: grey side below, white face on top
-    if(!dn1){c.fillStyle='#6f6f76';c.fillText(lab,tx+ax+.3,ty+1)}
-    c.fillStyle='#f2f2f1';c.fillText(lab,tx+ax,ty);
+    // engraved: the lower inner edge catches light, the cut itself is black
+    c.fillStyle='rgba(255,255,255,.2)';c.fillText(lab,tx+ax,ty+.7);
+    c.fillStyle='#050506';c.fillText(lab,tx+ax,ty);
     if(ls)c.letterSpacing='0px'}
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
