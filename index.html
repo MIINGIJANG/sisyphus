@@ -220,8 +220,8 @@ function overlay(){const cx=PX+PW/2;let y=PY+40;
   if(state==='title'){L('SISYPHUS','y',{z:2});y+=4;X.drawImage(SISY,cx-16,y,32,24);y+=34;
     L('LIFT THE BAR AND','c');L('DROP THE BALL IN','c');L('THE LIT HOLE','y');y+=4;L('ANY OTHER HOLE','s');L('SENDS YOU BACK','s');y+=8;
     if(isTouch){L('LEFT STICK   LEFT END','s');L('RIGHT STICK  RIGHT END','s')}else{L('< >  TILT','s');L('^ _  RAISE LOWER','s')}
-    y+=10;if(blink(1.6))L('PRESS START','y')}
-  else{y+=70;L('PAUSE','y',{z:2});y+=14;if(blink(1.6))L('PRESS START','c')}}
+    y+=10;if(blink(1.6))L(isTouch?'TAP SCREEN':'PRESS START','y')}
+  else{y+=70;L('PAUSE','y',{z:2});y+=14;if(blink(1.6))L(isTouch?'TAP SCREEN':'PRESS START','c')}}
 
 // ---------- handheld body (vector) ----------
 const body=mk(1,1),wide=mk(1,1);let L={};
@@ -237,13 +237,13 @@ function buildWide(w){wide.width=w;wide.height=SH;const x=wide.getContext('2d'),
 function insets(){const o={t:0,r:0,b:0,l:0};try{const e=document.getElementById('sa');if(!e||e===cv)return o;const cs=getComputedStyle(e);o.t=parseFloat(cs.paddingTop)||0;o.r=parseFloat(cs.paddingRight)||0;o.b=parseFloat(cs.paddingBottom)||0;o.l=parseFloat(cs.paddingLeft)||0}catch(_){}return o}
 function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devicePixelRatio||1),sa=insets();
   cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);cv.style.width=vw+'px';cv.style.height=vh+'px';
-  const BW=Math.max(200,Math.min(vw-sa.l-sa.r,480,(vh-sa.t-sa.b)*.4/.57)),Hc=.57*BW,ctrlTop=vh-sa.b-Hc,ox=(vw-BW)/2,yc=ctrlTop;
+  const BW=Math.max(200,Math.min(vw-sa.l-sa.r,480,(vh-sa.t-sa.b)*.4/.57)),Hc=.38*BW,ctrlTop=vh-sa.b-Hc,ox=(vw-BW)/2,yc=ctrlTop;
   const gap=4,aw=vw-sa.l-sa.r,ah=ctrlTop-sa.t-gap;
   const want=clamp(Math.round(aw*SH/ah)*2,400,560);if(want!==W&&(state==='title'||state==='over')){setWorld(want);holes=genBoard(seed);buildBg()}
   const exact=Math.min(aw*dpr/SW,ah*dpr/SH);const k=exact;
   const ww=Math.max(SW,Math.ceil(aw*dpr/k/2)*2);if(ww!==wide.width)buildWide(ww);const sw=SW*k,sh=SH*k,sx=Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-sw/2),sy=Math.round((ctrlTop-gap)*dpr-sh);
   L={ww,wx:Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-ww*k/2),vw,vh,dpr,BW,ox,yc,ctrlTop,sa,k,sw,sh,sx,sy,scr:{x:sx/dpr,y:sy/dpr,w:sw/dpr,h:sh/dpr},
-    dp:{x:ox+.26*BW,y:yc+.2*BW},fb:{x:ox+.74*BW,y:yc+.2*BW},small:[['mute',.38],['start',.5],['pause',.62]].map(([id,f])=>({id,x:ox+f*BW,y:yc+.47*BW}))};
+    dp:{x:ox+.26*BW,y:yc+.19*BW},fb:{x:ox+.74*BW,y:yc+.19*BW},small:[]};
   buildBody()}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 const FONT='system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
@@ -263,7 +263,6 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
     const sg=c.createLinearGradient(0,p.y-r,0,p.y+r);sg.addColorStop(0,'#c2c2c6');sg.addColorStop(.5,'#d8d8db');sg.addColorStop(1,'#e6e6e8');c.beginPath();c.arc(p.x,p.y,r,0,7);c.fillStyle=sg;c.fill();
     c.strokeStyle='rgba(60,60,70,.22)';c.lineWidth=1;c.beginPath();c.arc(p.x,p.y,r-.5,0,7);c.stroke()}
   for(const s of L.small)well(s.x,s.y,.028*BW);
-  [['소리','mute'],['시작','start'],['멈춤','pause']].forEach(([t],i)=>engrave(c,t,L.small[i].x,L.small[i].y+BW*.058,BW*.026));
 }
 function goldBtn(c,x,y,r,down){const g=c.createRadialGradient(x-r*.35,y-r*.45,r*.1,x,y,r);
   if(down){g.addColorStop(0,'#e8e8ea');g.addColorStop(1,'#c4c4c8')}else{g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#f1f1f0');g.addColorStop(1,'#d4d4d6')}
