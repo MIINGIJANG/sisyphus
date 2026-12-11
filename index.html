@@ -253,7 +253,6 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   // bottom: gold controls area, edge to edge
   const g=c.createLinearGradient(0,ctrlTop,vw*.4,vh);g.addColorStop(0,'#fbfbfa');g.addColorStop(.35,'#f3f3f1');g.addColorStop(.7,'#ececea');g.addColorStop(1,'#f7f7f5');c.fillStyle=g;c.fillRect(0,ctrlTop,vw,vh-ctrlTop);
   const sh=c.createLinearGradient(0,0,vw,0);sh.addColorStop(0,'rgba(255,255,255,.3)');sh.addColorStop(.1,'rgba(255,255,255,0)');sh.addColorStop(.9,'rgba(60,60,70,0)');sh.addColorStop(1,'rgba(60,60,70,.06)');c.fillStyle=sh;c.fillRect(0,ctrlTop,vw,vh-ctrlTop);
-  c.globalAlpha=.03;for(let y=ctrlTop;y<vh;y+=2){c.fillStyle=(y/2|0)%3?'#fff':'#9a9aa0';c.fillRect(0,y,vw,1)}c.globalAlpha=1;
   c.fillStyle='#c9c9cc';c.fillRect(0,ctrlTop,vw,2);c.fillStyle='rgba(255,255,255,.9)';c.fillRect(0,ctrlTop+2,vw,1);
   // buttons wells
   const well=(x,y,r)=>{c.beginPath();c.arc(x,y+r*.06,r*1.12,0,7);c.fillStyle='rgba(70,70,80,.16)';c.fill();c.beginPath();c.arc(x,y-r*.04,r*1.1,0,7);c.fillStyle='rgba(255,255,255,.7)';c.fill()};
