@@ -21,7 +21,7 @@ canvas{position:fixed;left:0;top:0;display:block;touch-action:none;image-renderi
 {
 let W=400;const H=600,R=7,HOLE=14,FALL=12.5,SAFE=FALL+4.5,REST=580,YMIN=44,SPEED=105,MAXD=170,G=950,STEP=1/120,XMIN=R+12;let XMAX=W-R-12;
 // pixel screen
-const SH=324,PX=0,PY=21,PH=300;let PW=200,SW=200;
+const SH=300,PX=0,PY=0,PH=300;let PW=200,SW=200;
 const C={k:'#0b0a12',n:'#1d1b2e',v:'#3a2c4d',m:'#6b3e4a',b:'#4f2c1f',o:'#8f4f2e',r:'#b8422f',e:'#e2683c',y:'#f2b544',s:'#f4dca0',c:'#fff4d6',d:'#4a4e5e',g:'#8b93a3',l:'#d4d9e2',w:'#ffffff',t:'#5fbf7a'};
 const RGB={};for(const k in C)RGB[k]=[1,3,5].map(i=>parseInt(C[k].slice(i,i+2),16));
 const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],th=(x,y)=>(B4[(y&3)*4+(x&3)]+.5)/16;
@@ -148,28 +148,23 @@ function buildBg(){
   // holes
   for(const h of holes){const cx=h.x/2,cy=h.y/2;
     for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){const px=Math.floor(cx+x),py2=Math.floor(cy+y),dx=px+.5-cx,dy=py2+.5-cy,q=Math.hypot(dx,dy);
-      if(h.n){if(q<=6.5){put(px,py2,dy>2.5&&q>4.6?'v':'k')}else if(q<=8.5){const l=(-dx-dy)/q;put(px,py2,q>7.6?'k':l>.4?'l':l>-.4?'g':'d')}}
+      if(false){if(q<=6.5){put(px,py2,dy>2.5&&q>4.6?'v':'k')}else if(q<=8.5){const l=(-dx-dy)/q;put(px,py2,q>7.6?'k':l>.4?'l':l>-.4?'g':'d')}}
       else{if(q<=6)put(px,py2,dy>2&&q>4.2?'n':'k');else if(q<=7&&dy>0)put(px,py2,'d')}}}
   bgx.putImageData(im,0,0);
-  for(const h of holes)if(h.n)txt(bgx,h.n,h.x/2,h.y/2-2.5,'s',{f:'t',a:'c'});
   // steel rails + tray
   for(let y=0;y<PH;y++){['d','g','l','d'].forEach((k,i)=>{bgx.fillStyle=C[k];bgx.fillRect(i,y,1,1);bgx.fillRect(PW-4+i,y,1,1)})}
   bgx.fillStyle=C.k;bgx.fillRect(4,PH-6,PW-8,6);bgx.fillStyle=C.d;bgx.fillRect(4,PH-6,PW-8,1)}
 
 // ---------- game flow ----------
-const bonusFor=()=>1500+100*Math.min(level-1,6);
 const barY=x=>bar.l+(bar.r-bar.l)*x/W;
-function newGame(){audio();sfx.coin();sfx.start();score=0;balls=3;target=1;level=1;seed=(Date.now()%100000)+7;holes=genBoard(seed);buildBg();bonus=bonusFor();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
+function pickTarget(){let t;do t=1+Math.floor(Math.random()*10);while(t===target);target=t}
+function newGame(){audio();sfx.coin();sfx.start();target=0;seed=(Date.now()%100000)+7;holes=genBoard(seed);buildBg();pickTarget();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
 function placeBall(){ball.x=W/2;ball.vx=0;ball.show=true;spawnT=0;ball.y=barY(ball.x)-R}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),v=60+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.4})}}
 function resolveFall(){const h=fallHole;
-  if(h.n===target){const pts=100*target*level+bonus;score+=pts;texts.push({x:h.x,y:h.y-24,t:'+'+pts,life:1.3,col:'y'});sparks(h.x,h.y-6,14);shake=4;flash=.6;sfx.goal();target++;
-    if(target>10){level++;target=1;balls=Math.min(balls+1,5);holes=genBoard(seed+level*101);buildBg();banner={life:2.4};sfx.clear()}
-    bonus=bonusFor()}
-  else{balls--;shake=10;texts.push({x:h.x,y:h.y-24,t:balls>0?'-1 BALL':'OUT',life:1.2,col:'e'});sfx.fail()}
-  if(score>best){best=score;store.set('summit-best',best)}
+  if(h.n===target){sparks(h.x,h.y-6,14);shake=4;flash=.6;sfx.goal();pickTarget()}
+  else{shake=10;sfx.fail()}
   ball.show=false;state='reset';resetT=0}
-function gameOver(){state='over';sfx.over()}
 function pause(on){if(on&&state==='play'){state='pause';setHum(false)}else if(!on&&state==='pause')state='play'}
 
 // ---------- update ----------
@@ -185,11 +180,10 @@ function roll(dt,check){const k=(bar.r-bar.l)/W;ball.vx+=G*k/Math.sqrt(1+k*k)*.7
   if(check)for(const h of holes)if(Math.hypot(ball.x-h.x,ball.y-h.y)<FALL){state='fall';fallT=0;fallHole=h;ball.vx=0;setHum(false);sfx.fall();return}}
 function update(dt){time+=dt;spawnT=Math.min(1,spawnT+dt*3);
   if(state==='title'){bar.l=REST-30-26*Math.sin(time*.8);bar.r=REST-30+26*Math.sin(time*.8);roll(dt,false)}
-  else if(state==='play'){const[dl,dr]=control();setHum(moveBar(dl,dr,dt));roll(dt,true);
-    bonusT+=dt;if(bonusT>=1){bonusT=0;if(bonus>0){bonus-=10;if(bonus<=100)sfx.tick()}}}
+  else if(state==='play'){const[dl,dr]=control();setHum(moveBar(dl,dr,dt));roll(dt,true)}
   else if(state==='fall'){fallT+=dt;const p=Math.min(1,fallT/.4);ball.x+=(fallHole.x-ball.x)*p*.35;ball.y+=(fallHole.y-ball.y)*p*.35;if(fallT>=.4)resolveFall()}
   else if(state==='reset'){resetT+=dt;const s=300*dt;bar.l=Math.min(REST,bar.l+s);bar.r=Math.min(REST,bar.r+s);
-    if(bar.l===REST&&bar.r===REST&&resetT>.8){if(balls<=0)gameOver();else{placeBall();state='play';clack(.3)}}}
+    if(bar.l===REST&&bar.r===REST&&resetT>.8){placeBall();state='play';clack(.3)}}
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;p.life-=dt}
   for(let i=parts.length;i--;)if(parts[i].life<=0)parts.splice(i,1);
   for(const t of texts){t.y-=24*dt;t.life-=dt}for(let i=texts.length;i--;)if(texts[i].life<=0)texts.splice(i,1);
@@ -200,17 +194,13 @@ function update(dt){time+=dt;spawnT=Math.min(1,spawnT+dt*3);
 const blink=(hz)=>Math.floor(time*hz)%2===0;
 function digits(x,y,v,n,col){txt(X,'8'.repeat(n),x,y,'n');const s=String(Math.max(0,v)).slice(-n);txt(X,s,x+(n-s.length)*6,y,col)}
 function drawScreen(){
-  X.clearRect(0,0,SW,SH);X.fillStyle=C.k;X.fillRect(0,0,SW,PY);
-  // HUD
-  const hx=[4,28,56,SW-84,SW-39];[['BALL',hx[0]],['GOAL',hx[1]],['BONUS',hx[2]],['SCORE',hx[3]],['HI',hx[4]]].forEach(([s,x])=>txt(X,s,x,2,'g',{f:'t'}));
-  digits(hx[0],10,balls,1,'e');digits(hx[1],10,target>10?10:target,2,'e');digits(hx[2],10,bonus,4,bonus<=100&&state==='play'&&blink(4)?'y':'e');digits(hx[3],10,score,6,'e');digits(hx[4],10,best,6,'y');
-  X.fillStyle=C.d;X.fillRect(PX-1,PY-1,PW+2,1);
+  X.clearRect(0,0,SW,SH);
   const sx=Math.round((Math.random()-.5)*shake*.5),sy=Math.round((Math.random()-.5)*shake*.5),ox=PX+sx,oy=PY+sy;
   X.save();X.beginPath();X.rect(PX,PY,PW,PH);X.clip();
   X.drawImage(bg,ox,oy);
   const h=holes.find(o=>o.n===target);
-  if(h&&state!=='over'){const on=state==='title'?blink(2):true,hx=ox+h.x/2,hy=oy+h.y/2;
-    if(on){const g=ringOf(flash>0&&blink(16)?'w':blink(3)?'y':'e');X.drawImage(g,Math.round(hx-g.width/2+.5)-0,Math.round(hy-g.height/2));
+  if(h&&state!=='title'){const on=true,hx=ox+h.x/2,hy=oy+h.y/2;
+    if(on){X.fillStyle=C[blink(3)?'y':'s'];X.globalAlpha=.85;X.beginPath();X.arc(hx,hy,5.6,0,7);X.fill();X.globalAlpha=1;X.fillStyle=C.w;X.fillRect(Math.round(hx-2),Math.round(hy-3),2,2);const g=ringOf(flash>0&&blink(16)?'w':blink(3)?'y':'e');X.drawImage(g,Math.round(hx-g.width/2+.5)-0,Math.round(hy-g.height/2));
       txt(X,'_',hx,hy-21+(blink(3)?1:0),'y',{a:'c',ol:'k'})}}
   // bar
   const x0=5,x1=PW-5;for(let x=x0;x<=x1;x++){const y=Math.round(oy+barY((x+.5)*2)/2);
@@ -222,19 +212,16 @@ function drawScreen(){
     else if(spawnT<1&&blink(12)){}else X.drawImage(BALL,Math.round(bx-4),Math.round(by-4))}
   for(const p of parts){X.fillStyle=C[p.life>.4?'c':'y'];X.fillRect(Math.round(ox+p.x/2),Math.round(oy+p.y/2),1,1)}
   for(const t of texts)if(t.life>.15||blink(10))txt(X,t.t,ox+t.x/2,oy+t.y/2-3,t.col,{a:'c',ol:'k'});
-  if(banner&&(banner.life>.5||blink(8))){X.fillStyle=C.k;X.fillRect(PX+22,PY+132,PW-44,30);X.fillStyle=C.y;X.fillRect(PX+23,PY+133,PW-46,1);X.fillRect(PX+23,PY+160,PW-46,1);X.fillRect(PX+23,PY+133,1,28);X.fillRect(PX+PW-24,PY+133,1,28);
-    txt(X,'SUMMIT!',PX+PW/2,PY+138,'y',{a:'c'});txt(X,'+1 BALL',PX+PW/2,PY+148,'c',{a:'c'})}
-  if(state==='title'||state==='over'||state==='pause'){X.drawImage(DIM,PX,PY);const top=state==='title'?PY+30:state==='over'?PY+62:PY+102,bot=state==='title'?PY+228:state==='over'?PY+214:PY+176;
+  if(state==='title'||state==='over'||state==='pause'){X.drawImage(DIM,PX,PY);const top=state==='title'?PY+30:PY+102,bot=state==='title'?PY+228:PY+176;
     X.fillStyle=C.k;X.fillRect(PX+10,top,PW-20,bot-top);X.fillStyle=C.d;X.fillRect(PX+10,top,PW-20,1);X.fillRect(PX+10,bot-1,PW-20,1);X.fillRect(PX+10,top,1,bot-top);X.fillRect(PX+PW-11,top,1,bot-top);overlay()}
   X.restore()}
 function overlay(){const cx=PX+PW/2;let y=PY+40;
   const L=(s,col,o)=>{txt(X,s,cx,y,col,Object.assign({a:'c',ol:'k'},o||{}));y+=((o&&o.z)||1)*7+5};
   if(state==='title'){L('SISYPHUS','y',{z:2});y+=4;X.drawImage(SISY,cx-16,y,32,24);y+=34;
-    L('TILT AND LIFT THE BAR','c');L('DROP THE BALL IN','c');L('THE BLINKING HOLE','y');y+=10;
-    if(isTouch){L('LEFT PAD ^ _  LEFT END','s');L('RIGHT ^ _   RIGHT END','s');L('BOTH ^  STRAIGHT UP','s')}else{L('< >  TILT','s');L('^ _  RAISE LOWER','s');L('P  PAUSE   M  SOUND','g')}
-    y+=12;if(blink(1.6))L('PRESS START','y');else y+=12;txt(X,'HI '+best,cx,PY+214,'g',{a:'c',ol:'k'})}
-  else if(state==='over'){y+=30;if(blink(1.6))L('GAME OVER','e',{z:2});else y+=19;y+=10;L('SCORE','g');L(String(score),'c',{z:2});y+=6;L('HI '+best,'y');L('LEVEL '+level+'  HOLE '+target,'s');y+=20;L('PRESS START','y')}
-  else{y+=70;L('PAUSE','y',{z:2});y+=10;L('LEVEL '+level+'  HOLE '+target,'s');y+=10;if(blink(1.6))L('PRESS START','c')}}
+    L('LIFT THE BAR AND','c');L('DROP THE BALL IN','c');L('THE LIT HOLE','y');y+=4;L('ANY OTHER HOLE','s');L('SENDS YOU BACK','s');y+=8;
+    if(isTouch){L('LEFT STICK   LEFT END','s');L('RIGHT STICK  RIGHT END','s')}else{L('< >  TILT','s');L('^ _  RAISE LOWER','s')}
+    y+=10;if(blink(1.6))L('PRESS START','y')}
+  else{y+=70;L('PAUSE','y',{z:2});y+=14;if(blink(1.6))L('PRESS START','c')}}
 
 // ---------- handheld body (vector) ----------
 const body=mk(1,1),wide=mk(1,1);let L={};
@@ -270,8 +257,10 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   c.fillStyle='#c9c9cc';c.fillRect(0,ctrlTop,vw,2);c.fillStyle='rgba(255,255,255,.9)';c.fillRect(0,ctrlTop+2,vw,1);
   // buttons wells
   const well=(x,y,r)=>{c.beginPath();c.arc(x,y+r*.06,r*1.12,0,7);c.fillStyle='rgba(70,70,80,.16)';c.fill();c.beginPath();c.arc(x,y-r*.04,r*1.1,0,7);c.fillStyle='rgba(255,255,255,.7)';c.fill()};
-  const{dp,fb}=L,a=.15*BW,w=.1*BW;
-  for(const p of[dp,fb]){rr(c,p.x-w/2-BW*.012,p.y-a-BW*.012,w+BW*.024,2*a+BW*.024,BW*.024);c.fillStyle='rgba(70,70,80,.16)';c.fill();rr(c,p.x-w/2-BW*.008,p.y-a-BW*.012+BW*.006,w+BW*.016,2*a+BW*.012,BW*.02);c.fillStyle='rgba(255,255,255,.55)';c.fill()}
+  const{dp,fb}=L;
+  for(const p of[dp,fb]){const sw=.07*BW,sh=.36*BW;rr(c,p.x-sw/2-BW*.008,p.y-sh/2-BW*.008,sw+BW*.016,sh+BW*.016,sw/2+BW*.008);c.fillStyle='rgba(255,255,255,.75)';c.fill();
+    const sg=c.createLinearGradient(p.x-sw/2,0,p.x+sw/2,0);sg.addColorStop(0,'#c2c2c6');sg.addColorStop(.5,'#d8d8db');sg.addColorStop(1,'#e6e6e8');rr(c,p.x-sw/2,p.y-sh/2,sw,sh,sw/2);c.fillStyle=sg;c.fill();
+    c.strokeStyle='rgba(60,60,70,.22)';c.lineWidth=1;rr(c,p.x-sw/2+.5,p.y-sh/2+.5,sw-1,sh-1,sw/2);c.stroke()}
   for(const s of L.small)well(s.x,s.y,.028*BW);
   [['소리','mute'],['시작','start'],['멈춤','pause']].forEach(([t],i)=>engrave(c,t,L.small[i].x,L.small[i].y+BW*.058,BW*.026));
 }
@@ -286,16 +275,13 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   c.setTransform(dpr,0,0,dpr,0,0);
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
-  // up/down pads (same on both sides)
-  const A=.15*BW,w=.1*BW,R0=BW*.018;
-  const pad=(p,v)=>{c.save();c.translate(p.x,p.y);
-    const dg=c.createLinearGradient(-w/2,-A,w/2,A);dg.addColorStop(0,'#ffffff');dg.addColorStop(.5,'#f0f0ef');dg.addColorStop(1,'#d2d2d5');
-    c.fillStyle='rgba(60,60,70,.18)';rr(c,-w/2,-A+BW*.008,w,2*A,R0);c.fill();
-    c.fillStyle=dg;rr(c,-w/2,-A,w,2*A,R0);c.fill();
-    c.strokeStyle='rgba(80,80,90,.18)';c.lineWidth=1;rr(c,-w/2+.5,-A+.5,w-1,2*A-1,R0);c.stroke();
-    if(v){c.save();rr(c,-w/2,-A,w,2*A,R0);c.clip();c.fillStyle='rgba(60,60,70,.12)';c.fillRect(-w/2,v<0?-A:0,w,A);c.restore()}
-    c.restore()};
-  pad(dp,a);pad(fb,b);
+  // up/down joysticks (same on both sides)
+  const T=.11*BW,kr=.075*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
+  const stick=(p,o)=>{const y=p.y+o;c.beginPath();c.ellipse(p.x,y+kr*.22,kr*.95,kr*.75,0,0,7);c.fillStyle='rgba(40,40,50,.22)';c.fill();
+    const g=c.createRadialGradient(p.x-kr*.35,y-kr*.4,kr*.1,p.x,y,kr);g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#f1f1f0');g.addColorStop(1,'#cfcfd3');
+    c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle=g;c.fill();c.strokeStyle='rgba(80,80,90,.28)';c.lineWidth=1;c.stroke();
+    c.beginPath();c.arc(p.x,y,kr*.62,0,7);const g2=c.createRadialGradient(p.x+kr*.15,y+kr*.2,kr*.05,p.x,y,kr*.62);g2.addColorStop(0,'#f6f6f5');g2.addColorStop(1,'#e2e2e4');c.fillStyle=g2;c.fill()};
+  stick(dp,off.L??a*T*.8);stick(fb,off.R??b*T*.8);
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
     if(s.id==='mute'){c.fillText(muted?'×':'♪',s.x,s.y+1)}else if(s.id==='start')tri(c,s.x+BW*.002,s.y,BW*.011,1,'rgba(110,110,120,.9)');else{c.fillRect(s.x-BW*.009,s.y-BW*.01,BW*.006,BW*.02);c.fillRect(s.x+BW*.003,s.y-BW*.01,BW*.006,BW*.02)}}
@@ -305,7 +291,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
 function toggleMute(){muted=!muted;store.set('summit-mute',muted?'1':'0');if(muted)setHum(false);else audio()}
 const press=()=>{if(state==='title'||state==='over')newGame();else if(state==='pause')pause(false)};
 const ptrs=new Map();let downSmall=null,downT=0;
-function dirOf(p,cx,cy,side){const dy=p.y-cy,dz=L.BW*.012;return dy<-dz?'u':dy>dz?'d':''}
+function dirOf(p,cx,cy,side){const dy=p.y-cy,dz=L.BW*.025;return dy<-dz?'u':dy>dz?'d':''}
 function pressed(){const o={L:'',R:''};for(const p of ptrs.values())o[p.side]=p.dir;return o}
 function syncTouch(){let l=0,r=0;for(const p of ptrs.values()){const d=p.dir;
     if(d==='u'||d==='d'){const v=d==='u'?-1:1;if(p.side==='L')l+=v;else r+=v}else if(d==='l'){l++;r--}else if(d==='r'){l--;r++}}
@@ -319,8 +305,8 @@ function hit(p){const{BW,dp,fb}=L,R=BW*.19;
 function smallAct(id){downSmall=id;downT=time;if(id==='mute')toggleMute();else if(id==='start'){if(state==='play')pause(true);else press()}else{if(state==='play')pause(true);else if(state==='pause')pause(false)}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();const p=pt(e),h=hit(p);if(!h)return;
   if(h.small)return smallAct(h.small);if(h.screen){if(state!=='play')press();return}
-  ptrs.set(e.pointerId,{side:h.side,cx:h.cx,cy:h.cy,dir:dirOf(p,h.cx,h.cy,h.side)});syncTouch();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;q.dir=dirOf(pt(e),q.cx,q.cy,q.side);syncTouch()});
+  ptrs.set(e.pointerId,{side:h.side,cx:h.cx,cy:h.cy,dy:p.y-h.cy,dir:dirOf(p,h.cx,h.cy,h.side)});syncTouch();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;{const pp=pt(e);q.dy=pp.y-q.cy;q.dir=dirOf(pp,q.cx,q.cy,q.side)}syncTouch()});
 const lift=e=>{if(ptrs.delete(e.pointerId))syncTouch()};
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,lift));
 addEventListener('pointerup',()=>{downSmall=null});
@@ -339,7 +325,7 @@ let last=0,acc=0;
 function render(){drawScreen();drawDevice()}
 function frame(t){const dt=Math.min(.05,last?(t-last)/1000:0);last=t;acc+=dt;while(acc>=STEP){update(STEP);acc-=STEP}render();requestAnimationFrame(frame)}
 seed=20261211;layout();if(!holes.length){holes=genBoard(seed);buildBg()}requestAnimationFrame(frame);
-window.__summit={get s(){return{state,score,balls,target,level,bonus,ball:{...ball},bar:{...bar},tin:{...tin}}},holes:()=>holes,reachable,genBoard,update,render,newGame,press,L:()=>L,keys,place(x,y){ball.x=x;bar.l=bar.r=y+R;ball.vx=0},set t(v){time=v}};
+window.__summit={get s(){return{state,target,ball:{...ball},bar:{...bar},tin:{...tin}}},holes:()=>holes,reachable,genBoard,update,render,newGame,press,L:()=>L,keys,place(x,y){ball.x=x;bar.l=bar.r=y+R;ball.vx=0},set t(v){time=v}};
 }
 </script>
 </body>
