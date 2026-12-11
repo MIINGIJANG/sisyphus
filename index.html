@@ -295,10 +295,13 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
     const ty=Y+sk,tf=c.createLinearGradient(0,ty-A,0,ty+A);tf.addColorStop(0,'#ffffff');tf.addColorStop(.5,'#f7f7f8');tf.addColorStop(1,'#ececef');
     c.fillStyle=tf;cross(0,ty);c.fill();
     c.save();cross(0,ty);c.clip();
-    const sh=c.createRadialGradient(-A*.25,ty-A*.35,0,-A*.25,ty-A*.35,A*1.2);sh.addColorStop(0,'rgba(255,255,255,.7)');sh.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sh;c.fillRect(-A,ty-A,2*A,2*A);
     const ed=c.createLinearGradient(-A,0,A,0);ed.addColorStop(0,'rgba(255,255,255,.4)');ed.addColorStop(.1,'rgba(255,255,255,0)');ed.addColorStop(.88,'rgba(50,50,65,0)');ed.addColorStop(1,'rgba(50,50,65,.07)');c.fillStyle=ed;c.fillRect(-A,ty-A,2*A,2*A);
-    // gentle dish in the center
-    const dc=c.createRadialGradient(0,ty,0,0,ty,h*1.1);dc.addColorStop(0,'rgba(60,60,75,.07)');dc.addColorStop(1,'rgba(60,60,75,0)');c.fillStyle=dc;c.beginPath();c.arc(0,ty,h*1.1,0,7);c.fill();
+    // dished toward the center: the bowl's upper-left wall is in shade, its lower-right wall catches the light
+    const bw=c.createRadialGradient(0,ty,h*.2,0,ty,A*.95);bw.addColorStop(0,'rgba(55,55,72,.2)');bw.addColorStop(.45,'rgba(55,55,72,.1)');bw.addColorStop(1,'rgba(55,55,72,0)');c.fillStyle=bw;c.fillRect(-A,ty-A,2*A,2*A);
+    const ds=c.createRadialGradient(-A*.14,ty-A*.14,0,-A*.14,ty-A*.14,A*.75);ds.addColorStop(0,'rgba(55,55,72,.15)');ds.addColorStop(1,'rgba(55,55,72,0)');c.fillStyle=ds;c.fillRect(-A,ty-A,2*A,2*A);
+    const lt=c.createRadialGradient(A*.2,ty+A*.2,0,A*.2,ty+A*.2,A*.55);lt.addColorStop(0,'rgba(255,255,255,.55)');lt.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=lt;c.fillRect(-A,ty-A,2*A,2*A);
+    // bright rims at the arm tips where the surface rises back up
+    for(const[dx,dy]of[[0,-1],[-1,0]]){const rg=c.createRadialGradient(dx*A,ty+dy*A,0,dx*A,ty+dy*A,A*.5);rg.addColorStop(0,'rgba(255,255,255,.7)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(-A,ty-A,2*A,2*A)}
     c.lineWidth=BW*.005;c.strokeStyle='rgba(255,255,255,.95)';cross(0,ty+BW*.003);c.stroke();
     c.strokeStyle='rgba(60,60,75,.10)';cross(0,ty-BW*.004);c.stroke();
     c.restore();
