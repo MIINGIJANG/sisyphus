@@ -258,9 +258,7 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   const well=(x,y,r)=>{c.beginPath();c.arc(x,y+r*.06,r*1.12,0,7);c.fillStyle='rgba(70,70,80,.16)';c.fill();c.beginPath();c.arc(x,y-r*.04,r*1.1,0,7);c.fillStyle='rgba(255,255,255,.7)';c.fill()};
   const{dp,fb}=L;
 
-  for(const p of[dp,fb]){const r=.09*BW;
-    const sg=c.createLinearGradient(0,p.y-r,0,p.y+r);sg.addColorStop(0,'#c2c2c6');sg.addColorStop(.5,'#d8d8db');sg.addColorStop(1,'#e6e6e8');c.beginPath();c.arc(p.x,p.y,r,0,7);c.fillStyle=sg;c.fill();
-    c.strokeStyle='rgba(60,60,70,.22)';c.lineWidth=1;c.beginPath();c.arc(p.x,p.y,r-.5,0,7);c.stroke()}
+  for(const p of[dp,fb]){c.beginPath();c.arc(p.x,p.y,.09*BW,0,7);c.fillStyle='#d4d4d8';c.fill()}
   for(const s of L.small)well(s.x,s.y,.028*BW);
 }
 function goldBtn(c,x,y,r,down){const g=c.createRadialGradient(x-r*.35,y-r*.45,r*.1,x,y,r);
@@ -276,10 +274,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
   const T=.04*BW,kr=.072*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
-  const stick=(p,o)=>{const y=p.y+o;c.beginPath();c.ellipse(p.x,y+kr*.22,kr*.95,kr*.75,0,0,7);c.fillStyle='rgba(40,40,50,.22)';c.fill();
-    const g=c.createRadialGradient(p.x-kr*.35,y-kr*.4,kr*.1,p.x,y,kr);g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#f1f1f0');g.addColorStop(1,'#cfcfd3');
-    c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle=g;c.fill();c.strokeStyle='rgba(80,80,90,.28)';c.lineWidth=1;c.stroke();
-    c.beginPath();c.arc(p.x,y,kr*.62,0,7);const g2=c.createRadialGradient(p.x+kr*.15,y+kr*.2,kr*.05,p.x,y,kr*.62);g2.addColorStop(0,'#f6f6f5');g2.addColorStop(1,'#e2e2e4');c.fillStyle=g2;c.fill()};
+  const stick=(p,o)=>{const y=p.y+o;c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle='#fbfbfb';c.fill();c.beginPath();c.arc(p.x,y,kr*.62,0,7);c.fillStyle='#ededef';c.fill()};
   stick(dp,off.L??a*T*.8);stick(fb,off.R??b*T*.8);
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
