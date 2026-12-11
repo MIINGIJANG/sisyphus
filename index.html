@@ -355,6 +355,8 @@ function startCache(S,PB,dpr){const key=[S.w,S.h,S.r,PB,dpr].join();if(startK&&s
     P[o]=Math.min(255,212*I+255*sp);P[o+1]=Math.min(255,168*I+240*sp);P[o+2]=Math.min(255,92*I+190*sp);P[o+3]=al*255}
   fx.putImageData(im,0,0);return startK={key,face,m}}
 let lastCtl='0,0',slotDown=false;const tlt={t:0,L:0,R:0};
+// shadows only: the caster is drawn this far off to the left and its shadow shifted back into place
+const OFF=5000;
 function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0);
   c.imageSmoothingEnabled=false;if(L.ww>SW)c.drawImage(wide,L.wx,L.sy,L.ww*L.k,L.sh);c.drawImage(scr,L.sx,L.sy,L.sw,L.sh);c.imageSmoothingEnabled=true;
@@ -369,8 +371,8 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
     for(let r=0;r<n;r++){const sy=r*hh,ly=(sy+hh/2)/dpr-M,yy=(ly-K.half)/A,sx=1-v*q*yy,dy=(ly-K.half)*(1+v*k)+K.half+lift;
       const dw=Wd/dpr*sx;c.drawImage(img,0,sy,Wd,hh+1,x-dw/2,y-M-K.half+dy-.0,dw,hh/dpr*(1+v*k)+.6)}};
   const pad=(p,v)=>{const Y=-D/2;
-    c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=PB*.06*dpr;c.shadowOffsetX=PB*.019*dpr;c.shadowOffsetY=PB*.026*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
-    c.save();c.shadowColor='rgba(80,52,10,.22)';c.shadowBlur=PB*.008*dpr;c.shadowOffsetX=PB*.002*dpr;c.shadowOffsetY=PB*.003*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=PB*.06*dpr;c.shadowOffsetX=(OFF+PB*.019)*dpr;c.shadowOffsetY=PB*.026*dpr;c.fillStyle='#7a5822';K.cross(c,p.x-OFF,p.y+Y+D);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(80,52,10,.22)';c.shadowBlur=PB*.008*dpr;c.shadowOffsetX=(OFF+PB*.002)*dpr;c.shadowOffsetY=PB*.003*dpr;c.fillStyle='#7a5822';K.cross(c,p.x-OFF,p.y+Y+D);c.fill();c.restore();
     // side wall: stacked layers from the base up to the tilted face
     for(let f=1;f>0;f-=1/10){rows(K.wall,p.x,p.y+Y,v*(1-f),D*f)}
     rows(K.face,p.x,p.y+Y,v,0)};
@@ -380,8 +382,8 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   // START key: built and lit like the pads (same face, side wall and two shadows), raised 1px; black letters cut 1px into the face.
   // It reads START before the game and SISYPHUS once it starts; pressing sinks it 2px.
   {const S=L.slot,D3=1,off=slotDown?1:0,fy=S.y+off,SK=startCache(S,L.PB,dpr);
-    c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=L.PB*.06*dpr;c.shadowOffsetX=L.PB*.019*dpr;c.shadowOffsetY=L.PB*.026*dpr;c.fillStyle='#7a5822';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
-    c.save();c.shadowColor='rgba(80,52,10,.22)';c.shadowBlur=L.PB*.008*dpr;c.shadowOffsetX=L.PB*.002*dpr;c.shadowOffsetY=L.PB*.003*dpr;c.fillStyle='#7a5822';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=L.PB*.06*dpr;c.shadowOffsetX=(OFF+L.PB*.019)*dpr;c.shadowOffsetY=L.PB*.026*dpr;c.fillStyle='#7a5822';rr(c,S.x-OFF,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(80,52,10,.22)';c.shadowBlur=L.PB*.008*dpr;c.shadowOffsetX=(OFF+L.PB*.002)*dpr;c.shadowOffsetY=L.PB*.003*dpr;c.fillStyle='#7a5822';rr(c,S.x-OFF,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
     // side wall, same colors as the pads' wall
     c.fillStyle='#9e7836';for(let k=D3-off;k>0;k-=.5){rr(c,S.x,fy+k,S.w,S.h,S.r);c.fill()}
     c.drawImage(SK.face,S.x-SK.m,fy-SK.m,SK.face.width/dpr,SK.face.height/dpr);
