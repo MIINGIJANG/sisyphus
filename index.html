@@ -292,15 +292,17 @@ function drawScreen(){
     else if(spawnT<1&&blink(12)){}else{const f=((Math.round(ball.spin/(Math.PI*2)*ROLLF)%ROLLF)+ROLLF)%ROLLF;X.drawImage(BALLR[f],Math.round(bx-5),Math.round(by-5))}}
   for(const p of parts){X.fillStyle=C[p.life>.4?'c':'y'];X.fillRect(Math.round(ox+p.x/2),Math.round(oy+p.y/2),1,1)}
   for(const t of texts)if(t.life>.15||blink(10))txt(X,t.t,ox+t.x/2,oy+t.y/2-3,t.col,{a:'c',ol:'k'});
-  if(state==='title'||state==='over'||state==='pause'){if(state!=='title')X.drawImage(DIM,PX,PY);const top=state==='title'?PY+18:PY+102,bot=state==='title'?PY+144:PY+176;
-    X.fillStyle=C.k;X.globalAlpha=state==='title'?.5:1;X.fillRect(PX+10,top,PW-20,bot-top);X.globalAlpha=1;X.fillStyle=C.d;X.fillRect(PX+10,top,PW-20,1);X.fillRect(PX+10,bot-1,PW-20,1);X.fillRect(PX+10,top,1,bot-top);X.fillRect(PX+PW-11,top,1,bot-top);overlay()}
+  if(state==='title'||state==='over'||state==='pause'){if(state!=='title')X.drawImage(DIM,PX,PY);const top=state==='title'?PY+PH/2-38:PY+102,bot=state==='title'?PY+PH/2+38:PY+176,bx=state==='title'?4:10;
+    X.fillStyle=C.k;X.globalAlpha=state==='title'?.5:1;X.fillRect(PX+bx,top,PW-2*bx,bot-top);X.globalAlpha=1;X.fillStyle=C.d;X.fillRect(PX+bx,top,PW-2*bx,1);X.fillRect(PX+bx,bot-1,PW-2*bx,1);X.fillRect(PX+bx,top,1,bot-top);X.fillRect(PX+PW-bx-1,top,1,bot-top);overlay()}
   X.restore()}
 function overlay(){const cx=PX+PW/2;let y=PY+28;
   const L=(s,col,o)=>{txt(X,s,cx,y,col,Object.assign({a:'c',ol:'k'},o||{}));y+=((o&&o.z)||1)*7+5};
   const K=(s,col,z)=>{ktxt(X,s,cx,y,col,{a:'c',ol:'k',z});y+=16*(z||1)};
-  if(state==='title'){
-    K('막대를 들어 올려','c');K('빛나는 구멍에','y');K('구슬을 넣으세요','c');y+=4;K('다른 구멍에 빠지면','s');K('처음부터 다시','s');y+=6;
-    if(blink(1.6))K('START를 누르세요','y')}
+  // one line in several colours, centred as a whole
+  const KS=parts=>{const all=parts.map(p=>p[0]).join('');let x=Math.round(cx-ktw(all)/2);for(const[t,col]of parts){ktxt(X,t,x,y,col,{ol:'k'});x+=ktw(t)+1}y+=16};
+  if(state==='title'){y=PY+PH/2-28;
+    K('막대를 들어 올려 구슬을','c');KS([['빛나는 구멍','y'],['에 넣으세요','c']]);y+=8;
+    if(blink(1.6))K('START','y')}
   else{y=PY+108;K('일시정지','y');y+=10;if(blink(1.6))K('START를 누르세요','c')}}
 
 // ---------- handheld body (vector) ----------
