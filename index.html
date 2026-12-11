@@ -274,7 +274,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
   const T=.04*BW,kr=.072*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
-  const stick=(p,o)=>{const y=p.y+o;c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle='#fbfbfb';c.fill();c.beginPath();c.arc(p.x,y,kr*.62,0,7);c.fillStyle='#ededef';c.fill()};
+  const stick=(p,o)=>{const y=p.y+o;c.beginPath();c.arc(p.x,y,kr,0,7);c.fillStyle='#fbfbfb';c.fill();};
   stick(dp,off.L??a*T*.8);stick(fb,off.R??b*T*.8);
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
