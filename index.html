@@ -303,7 +303,7 @@ function overlay(){const cx=PX+PW/2;let y=PY+28;
   const KS=parts=>{const all=parts.map(p=>p[0]).join('');let x=Math.round(cx-ktw(all)/2);for(const[t,col]of parts){ktxt(X,t,x,y,col,{ol:'k'});x+=ktw(t)+1}y+=16};
   if(state==='title'){y=PY+PH/2-28;
     K('막대를 들어 올려 구슬을','c');y+=7;KS([['빛나는 구멍',blink(3)?'y':'s'],['에 넣으세요','c']]);y+=5;
-    if(blink(1.6))K('START','c')}
+    if(blink(3))K('START','c')}
   else{y=PY+108;K('일시정지','y');y+=10;if(blink(1.6))K('START를 누르세요','c')}}
 
 // ---------- handheld body (vector) ----------
