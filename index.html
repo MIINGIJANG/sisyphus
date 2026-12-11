@@ -167,7 +167,24 @@ function buildBg(){
   for(let x=0;x<PW;x++){const top=py+Math.abs(x-pk)*1.45+(jag[x]-jag[clamp(pk,0,PW-1)])*1.4*Math.min(1,Math.abs(x-pk)/8);for(let y=Math.max(0,top|0);y<PH;y++){const d=y-top;let k=x<pk+(y-py)*.18?'o':'b';
       if(y<py+20+((x*7)%5))k=x<pk?'c':'s';else if(k==='o'&&d<1.5)k='e';else if(k==='o'&&(x+y)%9===0&&r()<.4)k='b';put(x,y,k)}}
   for(let y=py-17;y<py-6;y++)put(pk,y,'d');for(let y=py-17;y<py-13;y++)for(let x=pk+1;x<pk+6-(y-(py-17)>>1)+1;x++)put(x,y,'r');
-  [[205,'m','r',3],[240,'b','o',4],[272,'n','v',3]].forEach(([b,k,t,a],n)=>{const p=prof(b,a,seed+20+n);for(let x=0;x<PW;x++)for(let y=p[x]|0;y<PH;y++)put(x,y,y-(p[x]|0)<1?t:k)});
+  // a switchback path from the foot of the lit face up to the summit, and loose rocks on the slopes
+  const inM=(x,y)=>y>py+22&&y<PH&&y>=py+Math.abs(x-pk)*1.45+3;
+  for(let y=py+24;y<PH;y++){const u=(y-py)/16,t=2*Math.abs(u-Math.floor(u)-.5)*2-1,x=Math.round(pk+(y-py)/1.45*(.5*t-.2));
+    if(inM(x,y)&&inM(x+1,y)){const lit=x<pk+(y-py)*.18;put(x,y,lit?'e':'o');if(y&1)put(x,y,lit?'s':'e')}}
+  for(let i=0;i<26;i++){const x=(r()*PW)|0,y=(py+26+r()*(PH-py))|0;if(!inM(x,y)||!inM(x+3,y))continue;const lit=x<pk+(y-py)*.18;
+    put(x,y,lit?'b':'n');put(x+1,y,lit?'b':'n');put(x+2,y,lit?'b':'n');put(x+1,y-1,lit?'e':'b');put(x,y-1,lit?'o':'n')}
+  // rolling foothills, back to front: each layer darker and nearer, with rounded humps and a lit rim
+  const hills=(base,amp,per,sd,body,rim,tree,deep,pine,haze)=>{const rr=rng(sd),ph=rr()*6.28,ph2=rr()*6.28,h=[];
+    for(let x=0;x<PW;x++){const v=base-amp*Math.pow(Math.abs(Math.sin(x*Math.PI/per+ph)),.8)-amp*.35*Math.sin(x*Math.PI/(per*.43)+ph2)+(rr()-.5)*1.2;h.push(Math.round(v))}
+    if(haze)for(let x=0;x<PW;x++)for(let y=h[x]-7;y<h[x];y++)if(((x+y)&1)&&(y-h[x]+7)/7>th(x,y))put(x,y,haze);
+    for(let x=0;x<PW;x++){const t=h[x];for(let y=t;y<PH;y++){const f=(y-t)/(PH-t+1);let k=y-t<1?rim:(y-t<3&&((x+y)&1))?rim:body;
+      if(y-t>3&&f>.35&&f-.35>th(x,y)*.9)k=deep;else if(y-t>4&&k===body&&rr()<.035)k=rim;put(x,y,k)}}
+    // sparse pines standing on the crest
+    for(let x=4;x<PW-4;x++){if(rr()>tree)continue;const t=h[x],ht=5+((rr()*5)|0);for(let j=0;j<ht;j++){const w=Math.floor(j/2.4);for(let i=-w;i<=w;i++)put(x+i,t-ht+j+1,i<0&&j>1?pine[1]:pine[0])}put(x,t+1,pine[0]);x+=3}
+    // grass tufts along the rim
+    for(let x=0;x<PW;x+=2)if(rr()<.25){put(x,h[x]-1,rim)}};
+  hills(Math.max(226,py+70),15,62,seed+21,'v','m',.12,'n',['n','v'],'m');
+  hills(266,11,44,seed+22,'b','o',.07,'n',['k','b'],'v');
   // holes
   for(const h of holes){const cx=h.x/2,cy=h.y/2;
     for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){const px=Math.floor(cx+x),py2=Math.floor(cy+y),dx=px+.5-cx,dy=py2+.5-cy,q=Math.hypot(dx,dy);
