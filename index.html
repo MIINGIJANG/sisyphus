@@ -255,7 +255,7 @@ function engrave(c,s,x,y,px,al){c.font=`700 ${px}px ${FONT}`;c.textAlign=al||'ce
 function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width;body.height=cv.height;const c=body.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
   c.fillStyle=C.k;c.fillRect(0,0,vw,ctrlTop);
   // bottom: black controls area, edge to edge
-  const g=c.createLinearGradient(0,ctrlTop,vw*.4,vh);g.addColorStop(0,'#232326');g.addColorStop(.35,'#1b1b1e');g.addColorStop(.7,'#151518');g.addColorStop(1,'#1e1e21');c.fillStyle=g;c.fillRect(0,ctrlTop,vw,vh-ctrlTop);
+  const g=c.createLinearGradient(0,ctrlTop,vw,vh);g.addColorStop(0,'#26262a');g.addColorStop(.45,'#1b1b1e');g.addColorStop(1,'#111114');c.fillStyle=g;c.fillRect(0,ctrlTop,vw,vh-ctrlTop);
   const sh=c.createLinearGradient(0,0,vw,0);sh.addColorStop(0,'rgba(255,255,255,.05)');sh.addColorStop(.1,'rgba(255,255,255,0)');sh.addColorStop(.9,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.2)');c.fillStyle=sh;c.fillRect(0,ctrlTop,vw,vh-ctrlTop);
   c.fillStyle='#000';c.fillRect(0,ctrlTop,vw,2);c.fillStyle='rgba(255,255,255,.1)';c.fillRect(0,ctrlTop+2,vw,1);
   // buttons wells
@@ -314,8 +314,8 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
     for(let r=0;r<n;r++){const sy=r*hh,ly=(sy+hh/2)/dpr-M,yy=(ly-K.half)/A,sx=1-v*q*yy,dy=(ly-K.half)*(1+v*k)+K.half+lift;
       const dw=Wd/dpr*sx;c.drawImage(img,0,sy,Wd,hh+1,x-dw/2,y-M-K.half+dy-.0,dw,hh/dpr*(1+v*k)+.6)}};
   const pad=(p,v)=>{const Y=-D/2;
-    c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=BW*.06*dpr;c.shadowOffsetY=BW*.026*dpr;c.fillStyle='#0b0b0c';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
-    c.save();c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=BW*.008*dpr;c.shadowOffsetY=BW*.003*dpr;c.fillStyle='#0b0b0c';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=BW*.06*dpr;c.shadowOffsetX=BW*.019*dpr;c.shadowOffsetY=BW*.026*dpr;c.fillStyle='#0b0b0c';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=BW*.008*dpr;c.shadowOffsetX=BW*.002*dpr;c.shadowOffsetY=BW*.003*dpr;c.fillStyle='#0b0b0c';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
     // side wall: stacked layers from the base up to the tilted face
     for(let f=1;f>0;f-=1/10){rows(K.wall,p.x,p.y+Y,v*(1-f),D*f)}
     rows(K.face,p.x,p.y+Y,v,0)};
@@ -325,14 +325,14 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   // START key: a black box raised 3px like the pads, with black letters cut 1px into its top.
   // It reads START before the game and SISYPHUS once it starts; pressing sinks it 2px.
   {const S=L.slot,D3=3,off=slotDown?2:0,fy=S.y+off;
-    c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=BW*.03*dpr;c.shadowOffsetY=BW*.012*dpr;c.fillStyle='#0b0b0c';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=BW*.03*dpr;c.shadowOffsetX=BW*.009*dpr;c.shadowOffsetY=BW*.012*dpr;c.fillStyle='#0b0b0c';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
     c.fillStyle='#101012';rr(c,S.x,fy+1,S.w,S.y+D3-fy-1+S.h,S.r);c.fill();
-    const fg=c.createLinearGradient(0,fy,0,fy+S.h);fg.addColorStop(0,'#3b3b3f');fg.addColorStop(1,'#26262a');c.fillStyle=fg;rr(c,S.x,fy,S.w,S.h,S.r);c.fill();
-    c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=.6;c.beginPath();c.moveTo(S.x+S.r,fy+.3);c.lineTo(S.x+S.w-S.r,fy+.3);c.stroke();
+    const fg=c.createLinearGradient(S.x,fy,S.x+S.w*.6,fy+S.h*2.2);fg.addColorStop(0,'#3d3d41');fg.addColorStop(1,'#222225');c.fillStyle=fg;rr(c,S.x,fy,S.w,S.h,S.r);c.fill();
+    c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=.6;c.beginPath();c.moveTo(S.x+.3,fy+S.h-S.r);c.lineTo(S.x+.3,fy+S.r);c.arcTo(S.x+.3,fy+.3,S.x+S.r,fy+.3,S.r);c.lineTo(S.x+S.w-S.r,fy+.3);c.stroke();
     const fs=S.h*.62,lab=(state==='title'||state==='over')?'START':'SISYPHUS',tx=S.x+S.w/2,ty=fy+S.h/2+.4,ls='letterSpacing' in c,sp=fs*.1;
     c.font=`800 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=sp+'px';const ax=ls?sp/2:0;
     // engraved: the lower inner edge catches light, the cut itself is black
-    c.fillStyle='rgba(255,255,255,.2)';c.fillText(lab,tx+ax,ty+.7);
+    c.fillStyle='rgba(255,255,255,.2)';c.fillText(lab,tx+ax+.5,ty+.7);
     c.fillStyle='#050506';c.fillText(lab,tx+ax,ty);
     if(ls)c.letterSpacing='0px'}
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
