@@ -10,7 +10,8 @@
 <title>시시포스</title>
 <style>
 html,body{margin:0;width:100vw;height:100vh;height:100dvh;background:#0b0a12;overflow:hidden;overscroll-behavior:none}
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:none;-webkit-text-size-adjust:none}
 canvas{position:fixed;left:0;top:0;display:block;touch-action:none;image-rendering:crisp-edges;image-rendering:pixelated}
 </style>
 </head>
@@ -67,6 +68,16 @@ function txt(c,str,x,y,col,o){o=o||{};const f=o.f||'b',z=o.z||1,step=(f==='t'?4:
   if(o.ol)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])run(o.ol,dx,dy);
   if(o.sh)run(o.sh,z,z);run(col,0,0)}
 
+// Korean text: Hangul glyphs taken from GNU Unifont (16px bitmap font, OFL), 1 bit per pixel; ASCII falls back to the pixel font above
+const KF={"h":14,"g":{"막":[16,"3f84208420842087208420841f84000400001ffc0004000400040004"],"대":[16,"00123f92201220122012201e20122012201220121f92001200120012"],"를":[16,"1ffc00041ff810000ffc00007fff000000001ffc00041ff810000ffc"],"들":[16,"1ffc1000100010000ffc00007fff000000001ffc00041ff810000ffc"],"어":[16,"00040e0411042084208420bc20842084208411040e04000400040004"],"올":[16,"0ff81004100410040ff8008000807fff00001ffc00041ff810000ffc"],"려":[16,"00043f840084008400bc3f042004203c200420041f84000400040004"],"빛":[16,"2084208420843f84208420841f840004000003e000001ffc02201c1c"],"나":[16,"00042004200420042004200720042004200420041f84000400040004"],"는":[16,"10001000100010000ffc000000007fff000010001000100010000ffc"],"구":[16,"1ffc0004000400040004000400007fff008000800080008000800080"],"멍":[16,"3f842084208420bc208420841f84000400000ff81004100410040ff8"],"에":[16,"00120e1211122092209220f220922092209211120e12001200120012"],"슬":[16,"0080008001400630180c00007fff000000001ffc00041ff810000ffc"],"을":[16,"0ff81004100410040ff800007fff000000001ffc00041ff810000ffc"],"넣":[16,"200420042004203c200420041f840004000003e000001ffc080807f0"],"으":[16,"000007f00808100410041004080807f00000000000007fff00000000"],"세":[16,"001204120412041204120a720a120a12111211122092001200120012"],"요":[16,"000007f00808100410041004080807f00220022002207fff00000000"],"다":[16,"00043f84200420042004200720042004200420041f84000400040004"],"른":[16,"1ffc00041ff810000ffc000000007fff000010001000100010000ffc"],"빠":[16,"000424842484248424843f8724842484248424841f84000400040004"],"지":[16,"00043f840404040404040a040a040a04110411042084000400040004"],"면":[16,"3f84208420bc2084208420bc1f840004000410041000100010000ffc"],"처":[16,"00041f0400043f840404043c0a040a04110411042084000400040004"],"음":[16,"0ff81004100410040ff800007fff000000001ffc1004100410040ffc"],"부":[16,"100410041ffc10040ffc000000007fff008000800080008000800080"],"터":[16,"00043f842004200420043f3c20042004200420041f84000400040004"],"시":[16,"000404040404040404040a040a040a04110411042084000400040004"],"왼":[16,"1f042084208420841f04040404047ff4000410041000100010000ffc"],"쪽":[16,"1f7c041004100a2831c6008000807fff00001ffc0004000400040004"],"키":[16,"00043f840084008403843c840104010402040c043004000400040004"],"오":[16,"000007f00808100410041004080807f00080008000807fff00000000"],"기":[16,"00043f8400840084008400840104010402040c043004000400040004"],"울":[16,"0ff81004100410040ff800007fff008000801ffc00041ff810000ffc"],"이":[16,"00040e04110420842084208420842084208411040e04000400040004"],"리":[16,"00043f840084008400843f0420042004200420041f84000400040004"],"내":[16,"00122012201220122012201e20122012201220121f92001200120012"],"화":[16,"00041f0400047fc400041f07208420841f04040404047ff400040004"],"누":[16,"10001000100010000ffc000000007fff008000800080008000800080"],"르":[16,"00001ffc000400041ff8100010000ffc0000000000007fff00000000"],"작":[16,"3f84040404040a070a0411042084000400001ffc0004000400040004"],"일":[16,"0e04110420842084208411040e04000400001ffc00041ff810000ffc"],"정":[16,"3f84040404040a3c0a0411042084000400000ff81004100410040ff8"]}},kcache=new Map();
+function kglyph(ch,col){const key=ch+col;let g=kcache.get(key);if(g)return g;const e=KF.g[ch];if(!e)return null;const w=e[0],hx=e[1];g=mk(w,KF.h);const x=g.getContext('2d');x.fillStyle=C[col];
+  for(let i=0;i<w*KF.h;i++)if(parseInt(hx[i>>2],16)&(8>>(i&3)))x.fillRect(i%w,(i/w)|0,1,1);kcache.set(key,g);return g}
+const kadv=ch=>ch===' '?5:ch.charCodeAt(0)<128?6:KF.g[ch]?KF.g[ch][0]+1:6;
+const ktw=s=>[...s].reduce((a,ch)=>a+kadv(ch),0)-1;
+function ktxt(c,str,x,y,col,o){o=o||{};const x0=Math.round(o.a==='c'?x-ktw(str)/2:x),y0=Math.round(y);
+  const run=(col,dx,dy)=>{let px=x0;for(const ch of str){if(ch!==' '){const g=ch.charCodeAt(0)<128?glyph('b',ch,col):kglyph(ch,col);if(g)c.drawImage(g,px+dx,y0+dy+(ch.charCodeAt(0)<128?4:0))}px+=kadv(ch)}};
+  if(o.ol)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]])run(o.ol,dx,dy);run(col,0,0)}
+
 // ---------- pixel sprites ----------
 function sphere(d,p){const c=mk(d,d),x=c.getContext('2d'),r=d/2;
   for(let j=0;j<d;j++)for(let i=0;i<d;i++){const dx=i+.5-r,dy=j+.5-r,q=Math.hypot(dx,dy);if(q>r)continue;let k;
@@ -93,13 +104,13 @@ let DIM;const mkDim=(()=>{const c=mk(PW,PH),x=c.getContext('2d');x.fillStyle=C.k
 function setWorld(w){W=w;XMAX=W-R-12;PW=W/2;SW=PW;scr.width=SW;scr.height=SH;bg.width=PW;bg.height=PH;DIM=mkDim()}
 
 // ---------- board ----------
-function reachable(hs){
+function reachable(hs,only){
   const step=4,cols=Math.floor((XMAX-XMIN)/step)+1,y0=YMIN-R,y1=REST-R,rows=Math.floor((y1-y0)/step)+1,n=cols*rows;
   const near=new Int16Array(n),d1=new Float32Array(n),d2=new Float32Array(n);
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=XMIN+i*step,y=y0+j*step,c=j*cols+i;let a=1e9,b=1e9,k=-1;
     for(let h=0;h<hs.length;h++){const d=Math.hypot(x-hs[h].x,y-hs[h].y);if(d<a){b=a;a=d;k=h}else if(d<b)b=d}
     near[c]=k;d1[c]=a;d2[c]=b}
-  for(let t=0;t<hs.length;t++){if(!hs[t].n)continue;
+  for(let t=0;t<hs.length;t++){if(only===undefined?!hs[t].n:t!==only)continue;
     const seen=new Uint8Array(n),q=[];let ok=false;
     for(let i=0;i<cols;i++){const c=(rows-1)*cols+i;seen[c]=1;q.push(c)}
     while(q.length&&!ok){const c=q.pop(),i=c%cols,j=(c-i)/cols;
@@ -146,14 +157,16 @@ function buildBg(){
   for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const t=Math.min(1,y/190)*(sky.length-1),i=Math.floor(t),f=t-i;put(x,y,sky[Math.min(sky.length-1,i+(f>th(x,y)?1:0))])}
   for(let i=0;i<40;i++){const x=(r()*PW)|0,y=(r()*70)|0;put(x,y,r()<.3?'c':'g')}
   // striped sun
-  const sunx=Math.round(PW*.76);for(let y=-18;y<=18;y++)for(let x=-18;x<=18;x++){const q=Math.hypot(x+.5,y+.5);if(q>18)continue;const yy=74+y;if(y>2&&((yy>>1)%3===0))continue;put(sunx+x,yy,q>15.5?'y':y<-6?'c':'s')}
+  const T=holes[target]||{x:W/2,y:52},pk=Math.round(T.x/2),py=Math.round(T.y/2);
+  const sunx=Math.round(pk<PW/2?PW*.76:PW*.24);for(let y=-18;y<=18;y++)for(let x=-18;x<=18;x++){const q=Math.hypot(x+.5,y+.5);if(q>18)continue;const yy=74+y;if(y>2&&((yy>>1)%3===0))continue;put(sunx+x,yy,q>15.5?'y':y<-6?'c':'s')}
   // ridges + mountain, back to front
   const prof=(base,amp,sd)=>{const rr=rng(sd),a=[];let v=0;for(let x=0;x<PW;x++){v=clamp(v+(rr()-.5)*amp,-amp*2,amp*2);a.push(base+v)}return a};
-  const far=prof(150,2.4,seed+5);for(let x=0;x<PW;x++)for(let y=far[x]|0;y<PH;y++)put(x,y,(y-(far[x]|0))<1?'r':'m');
-  const pk=Math.round(PW/2),py=26,jag=prof(0,1.2,seed+9);
-  for(let x=0;x<PW;x++){const top=py+Math.abs(x-pk)*1.45+jag[x]*1.4;for(let y=Math.max(0,top|0);y<PH;y++){const d=y-top;let k=x<pk+(y-py)*.18?'o':'b';
+  const far=prof(Math.max(150,py+30),2.4,seed+5);for(let x=0;x<PW;x++)for(let y=far[x]|0;y<PH;y++)put(x,y,(y-(far[x]|0))<1?'r':'m');
+  // the peak sits on the target hole, wherever it landed; the jag fades out near the top so the summit stays on the hole
+  const jag=prof(0,1.2,seed+9);
+  for(let x=0;x<PW;x++){const top=py+Math.abs(x-pk)*1.45+(jag[x]-jag[clamp(pk,0,PW-1)])*1.4*Math.min(1,Math.abs(x-pk)/8);for(let y=Math.max(0,top|0);y<PH;y++){const d=y-top;let k=x<pk+(y-py)*.18?'o':'b';
       if(y<py+20+((x*7)%5))k=x<pk?'c':'s';else if(k==='o'&&d<1.5)k='e';else if(k==='o'&&(x+y)%9===0&&r()<.4)k='b';put(x,y,k)}}
-  for(let y=py-9;y<py;y++)put(pk,y,'d');for(let y=py-9;y<py-5;y++)for(let x=pk+1;x<pk+6-(y-(py-9)>>1)+1;x++)put(x,y,'r');
+  for(let y=py-17;y<py-6;y++)put(pk,y,'d');for(let y=py-17;y<py-13;y++)for(let x=pk+1;x<pk+6-(y-(py-17)>>1)+1;x++)put(x,y,'r');
   [[205,'m','r',3],[240,'b','o',4],[272,'n','v',3]].forEach(([b,k,t,a],n)=>{const p=prof(b,a,seed+20+n);for(let x=0;x<PW;x++)for(let y=p[x]|0;y<PH;y++)put(x,y,y-(p[x]|0)<1?t:k)});
   // holes
   for(const h of holes){const cx=h.x/2,cy=h.y/2;
@@ -167,13 +180,19 @@ function buildBg(){
 
 // ---------- game flow ----------
 const barY=x=>bar.l+(bar.r-bar.l)*x/W;
-// targets come only from holes 3..10: holes 1 and 2 sit just above the bar's start, too close to count as a climb
-function pickTarget(){let t;do t=3+Math.floor(Math.random()*8);while(t===target);target=t}
-function newGame(){audio();sfx.coin();sfx.start();target=0;seed=(Date.now()%100000)+7;holes=genBoard(seed);buildBg();pickTarget();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
+// one round: make the holes, split them into upper and lower halves, pick the target at random from the upper half
+// (never a hole against the side walls, and only one the bar can actually reach), then build the mountain with its peak on it
+let nextBoard=false;
+function pickTarget(){const ys=holes.map(h=>h.y),mid=(Math.min(...ys)+Math.max(...ys))/2,c=[];
+  holes.forEach((h,i)=>{if(h.y<mid&&h.x>36&&h.x<W-36)c.push(i)});
+  for(let k=c.length;k>1;k--){const j=Math.floor(Math.random()*k);[c[k-1],c[j]]=[c[j],c[k-1]]}
+  for(const i of c)if(reachable(holes,i)){target=i;return true}return false}
+function newBoard(){for(let k=0;k<20;k++){seed=(Date.now()%100000)+7+k*131;holes=genBoard(seed);if(pickTarget())break}buildBg()}
+function newGame(){audio();sfx.coin();sfx.start();nextBoard=false;newBoard();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
 function placeBall(){ball.x=W/2;ball.vx=0;ball.show=true;spawnT=0;ball.y=barY(ball.x)-R}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),v=60+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.4})}}
 function resolveFall(){const h=fallHole;
-  if(h.n===target){sparks(h.x,h.y-6,14);shake=4;flash=.6;sfx.goal();pickTarget()}
+  if(h===holes[target]){sparks(h.x,h.y-6,14);shake=4;flash=.6;sfx.goal();nextBoard=true}
   else{shake=10;sfx.fail()}
   ball.show=false;state='reset';resetT=0}
 function pause(on){if(on&&state==='play'){state='pause';setHum(false)}else if(!on&&state==='pause')state='play'}
@@ -194,7 +213,7 @@ function update(dt){time+=dt;spawnT=Math.min(1,spawnT+dt*3);
   else if(state==='play'){const[dl,dr]=control();setHum(moveBar(dl,dr,dt));roll(dt,true)}
   else if(state==='fall'){fallT+=dt;const p=Math.min(1,fallT/.4);ball.x+=(fallHole.x-ball.x)*p*.35;ball.y+=(fallHole.y-ball.y)*p*.35;if(fallT>=.4)resolveFall()}
   else if(state==='reset'){resetT+=dt;const s=300*dt;bar.l=Math.min(REST,bar.l+s);bar.r=Math.min(REST,bar.r+s);
-    if(bar.l===REST&&bar.r===REST&&resetT>.8){placeBall();state='play';clack(.3)}}
+    if(bar.l===REST&&bar.r===REST&&resetT>.8){if(nextBoard){nextBoard=false;newBoard()}placeBall();state='play';clack(.3)}}
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;p.life-=dt}
   for(let i=parts.length;i--;)if(parts[i].life<=0)parts.splice(i,1);
   for(const t of texts){t.y-=24*dt;t.life-=dt}for(let i=texts.length;i--;)if(texts[i].life<=0)texts.splice(i,1);
@@ -209,10 +228,10 @@ function drawScreen(){
   const sx=Math.round((Math.random()-.5)*shake*.5),sy=Math.round((Math.random()-.5)*shake*.5),ox=PX+sx,oy=PY+sy;
   X.save();X.beginPath();X.rect(PX,PY,PW,PH);X.clip();
   X.drawImage(bg,ox,oy);
-  const h=holes.find(o=>o.n===target);
+  const h=holes[target];
   if(h&&state!=='title'){const on=true,hx=ox+h.x/2,hy=oy+h.y/2;
     if(on){X.fillStyle=C[blink(3)?'y':'s'];X.globalAlpha=.85;X.beginPath();X.arc(hx,hy,5.6,0,7);X.fill();X.globalAlpha=1;X.fillStyle=C.w;X.fillRect(Math.round(hx-2),Math.round(hy-3),2,2);const g=ringOf(flash>0&&blink(16)?'w':blink(3)?'y':'e');X.drawImage(g,Math.round(hx-g.width/2+.5)-0,Math.round(hy-g.height/2));
-      txt(X,'_',hx,hy-21+(blink(3)?1:0),'y',{a:'c',ol:'k'})}}
+      txt(X,'_',hx,hy-29+(blink(3)?1:0),'y',{a:'c',ol:'k'})}}
   // bar
   const x0=5,x1=PW-5;for(let x=x0;x<=x1;x++){const y=Math.round(oy+barY((x+.5)*2)/2);
     const px=ox+x;X.fillStyle=C.k;if((x+y)&1)X.fillRect(px,y+2,1,1);X.fillRect(px,y-2,1,1);X.fillStyle=C.l;X.fillRect(px,y-1,1,1);X.fillStyle=C.g;X.fillRect(px,y,1,1);X.fillStyle=C.d;X.fillRect(px,y+1,1,1)}
@@ -223,16 +242,17 @@ function drawScreen(){
     else if(spawnT<1&&blink(12)){}else{const f=((Math.round(ball.spin/(Math.PI*2)*ROLLF)%ROLLF)+ROLLF)%ROLLF;X.drawImage(BALLR[f],Math.round(bx-5),Math.round(by-5))}}
   for(const p of parts){X.fillStyle=C[p.life>.4?'c':'y'];X.fillRect(Math.round(ox+p.x/2),Math.round(oy+p.y/2),1,1)}
   for(const t of texts)if(t.life>.15||blink(10))txt(X,t.t,ox+t.x/2,oy+t.y/2-3,t.col,{a:'c',ol:'k'});
-  if(state==='title'||state==='over'||state==='pause'){X.drawImage(DIM,PX,PY);const top=state==='title'?PY+30:PY+102,bot=state==='title'?PY+228:PY+176;
+  if(state==='title'||state==='over'||state==='pause'){X.drawImage(DIM,PX,PY);const top=state==='title'?PY+18:PY+102,bot=state==='title'?PY+248:PY+176;
     X.fillStyle=C.k;X.fillRect(PX+10,top,PW-20,bot-top);X.fillStyle=C.d;X.fillRect(PX+10,top,PW-20,1);X.fillRect(PX+10,bot-1,PW-20,1);X.fillRect(PX+10,top,1,bot-top);X.fillRect(PX+PW-11,top,1,bot-top);overlay()}
   X.restore()}
-function overlay(){const cx=PX+PW/2;let y=PY+40;
+function overlay(){const cx=PX+PW/2;let y=PY+28;
   const L=(s,col,o)=>{txt(X,s,cx,y,col,Object.assign({a:'c',ol:'k'},o||{}));y+=((o&&o.z)||1)*7+5};
-  if(state==='title'){L('SISYPHUS','y',{z:2});y+=4;X.drawImage(SISY,cx-16,y,32,24);y+=34;
-    L('LIFT THE BAR AND','c');L('DROP THE BALL IN','c');L('THE LIT HOLE','y');y+=4;L('ANY OTHER HOLE','s');L('SENDS YOU BACK','s');y+=8;
-    if(isTouch){L('LEFT STICK   LEFT END','s');L('RIGHT STICK  RIGHT END','s')}else{L('< >  TILT','s');L('^ _  RAISE LOWER','s')}
-    y+=10;if(blink(1.6))L(isTouch?'TAP SCREEN':'PRESS START','y')}
-  else{y+=70;L('PAUSE','y',{z:2});y+=14;if(blink(1.6))L(isTouch?'TAP SCREEN':'PRESS START','c')}}
+  const K=(s,col)=>{ktxt(X,s,cx,y,col,{a:'c',ol:'k'});y+=16};
+  if(state==='title'){L('SISYPHUS','y',{z:2});y+=4;X.drawImage(SISY,cx-16,y,32,24);y+=32;
+    K('막대를 들어 올려','c');K('빛나는 구멍에','y');K('구슬을 넣으세요','c');y+=4;K('다른 구멍에 빠지면','s');K('처음부터 다시','s');y+=6;
+    if(isTouch){K('왼쪽 키  막대 왼쪽','s');K('오른쪽 키  막대 오른쪽','s')}else{K('< >  기울이기','s');K('^ _  올리기 내리기','s')}
+    y+=6;if(blink(1.6))K(isTouch?'화면을 누르세요':'시작을 누르세요','y')}
+  else{y=PY+108;K('일시정지','y');y+=10;if(blink(1.6))K(isTouch?'화면을 누르세요':'시작을 누르세요','c')}}
 
 // ---------- handheld body (vector) ----------
 const body=mk(1,1),wide=mk(1,1);let L={};
@@ -250,7 +270,7 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);cv.style.width=vw+'px';cv.style.height=vh+'px';
   const BW=Math.max(200,Math.min(vw-sa.l-sa.r,480,(vh-sa.t-sa.b)*.4/.57)),Hc=.38*BW,ctrlTop=vh-sa.b-Hc,ox=(vw-BW)/2,yc=ctrlTop;
   const gap=4,aw=vw-sa.l-sa.r,ah=ctrlTop-sa.t-gap;
-  const want=clamp(Math.round(aw*SH/ah)*2,400,560);if(want!==W&&(state==='title'||state==='over')){setWorld(want);holes=genBoard(seed);buildBg()}
+  const want=clamp(Math.round(aw*SH/ah)*2,400,560);if(want!==W&&(state==='title'||state==='over')){setWorld(want);newBoard()}
   const exact=Math.min(aw*dpr/SW,ah*dpr/SH);const k=exact;
   const ww=Math.max(SW,Math.ceil(aw*dpr/k/2)*2);if(ww!==wide.width)buildWide(ww);const sw=SW*k,sh=SH*k,sx=Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-sw/2),sy=Math.round((ctrlTop-gap)*dpr-sh);
   // pads: outer side gap is half of the gaps above (to the game screen) and below (to the phone screen's bottom),
@@ -410,6 +430,9 @@ addEventListener('pointerup',()=>{downSmall=null;slotDown=false});
 addEventListener('pointercancel',()=>{slotDown=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+// no text-selection loupe, long-press menu, double-tap zoom or pinch on iOS
+for(const ev of ['touchstart','touchend'])addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+for(const ev of ['selectstart','gesturestart','gesturechange','dblclick'])addEventListener(ev,e=>e.preventDefault(),{passive:false});
 const KEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1};
 addEventListener('keydown',e=>{if(KEYS[e.code])e.preventDefault();keys[e.code]=true;if(e.repeat)return;audio();
   if(e.code==='Space'||e.code==='Enter')press();
@@ -422,7 +445,7 @@ addEventListener('resize',layout);
 let last=0,acc=0;
 function render(){drawScreen();drawDevice()}
 function frame(t){const dt=Math.min(.05,last?(t-last)/1000:0);last=t;acc+=dt;while(acc>=STEP){update(STEP);acc-=STEP}render();requestAnimationFrame(frame)}
-seed=(Date.now()%100000)+7;layout();if(!holes.length){holes=genBoard(seed);buildBg()}requestAnimationFrame(frame);
+seed=(Date.now()%100000)+7;layout();if(!holes.length)newBoard();requestAnimationFrame(frame);
 window.__summit={get s(){return{state,target,ball:{...ball},bar:{...bar},tin:{...tin}}},holes:()=>holes,reachable,genBoard,update,render,newGame,press,L:()=>L,keys,place(x,y){ball.x=x;bar.l=bar.r=y+R;ball.vx=0},set t(v){time=v}};
 }
 </script>
