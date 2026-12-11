@@ -288,7 +288,7 @@ function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
   const cross=(c,cx,cy)=>{const P=[[-h,-A],[h,-A],[h,-h],[A,-h],[A,h],[h,h],[h,A],[-h,A],[-h,h],[-A,h],[-A,-h],[-h,-h]],n=P.length;
     c.beginPath();const md=(k)=>[(P[k][0]+P[(k+1)%n][0])/2+cx,(P[k][1]+P[(k+1)%n][1])/2+cy];const s0=md(n-1);c.moveTo(s0[0],s0[1]);
     for(let k=0;k<n;k++){const q=P[k],nx=md(k),inner=(k%3)===2;c.arcTo(q[0]+cx,q[1]+cy,nx[0],nx[1],inner?ri:R0)}c.closePath()};
-  const[wall,w]=mk();const sv=w.createLinearGradient(0,-A,0,A);sv.addColorStop(0,'#caa45e');sv.addColorStop(.85,'#9e7836');sv.addColorStop(1,'#7a5822');w.fillStyle=sv;cross(w,0,0);w.fill();
+  const[wall,w]=mk();w.fillStyle='#9e7836';cross(w,0,0);w.fill();
   // the face is a real surface: a height map (rounded edge + a bowl that dips toward the center),
   // lit per pixel from the upper left. No painted shadows.
   const face=document.createElement('canvas');face.width=face.height=S;const fx=face.getContext('2d'),im=fx.createImageData(S,S),P=im.data;
@@ -352,8 +352,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
     c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=L.PB*.06*dpr;c.shadowOffsetX=L.PB*.019*dpr;c.shadowOffsetY=L.PB*.026*dpr;c.fillStyle='#7a5822';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
     c.save();c.shadowColor='rgba(80,52,10,.22)';c.shadowBlur=L.PB*.008*dpr;c.shadowOffsetX=L.PB*.002*dpr;c.shadowOffsetY=L.PB*.003*dpr;c.fillStyle='#7a5822';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
     // side wall, same colors as the pads' wall
-    const sv=c.createLinearGradient(0,fy,0,S.y+D3+S.h);sv.addColorStop(0,'#caa45e');sv.addColorStop(.85,'#9e7836');sv.addColorStop(1,'#7a5822');
-    c.fillStyle=sv;for(let k=D3-off;k>0;k-=.5){rr(c,S.x,fy+k,S.w,S.h,S.r);c.fill()}
+    c.fillStyle='#9e7836';for(let k=D3-off;k>0;k-=.5){rr(c,S.x,fy+k,S.w,S.h,S.r);c.fill()}
     c.drawImage(SK.face,S.x-SK.m,fy-SK.m,SK.face.width/dpr,SK.face.height/dpr);
     const fs=S.h*.62,lab=(state==='title'||state==='over')?'START':'SISYPHUS',tx=S.x+S.w/2,ty=fy+S.h/2+.4,ls='letterSpacing' in c,sp=fs*.1;
     c.font=`800 ${fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';if(ls)c.letterSpacing=sp+'px';const ax=ls?sp/2:0;
