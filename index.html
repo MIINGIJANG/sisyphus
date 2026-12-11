@@ -258,7 +258,7 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   const well=(x,y,r)=>{c.beginPath();c.arc(x,y+r*.06,r*1.12,0,7);c.fillStyle='rgba(70,70,80,.16)';c.fill();c.beginPath();c.arc(x,y-r*.04,r*1.1,0,7);c.fillStyle='rgba(255,255,255,.7)';c.fill()};
   const{dp,fb}=L;
 
-  for(const p of[dp,fb]){const r=.09*BW;c.beginPath();c.arc(p.x,p.y,r+BW*.008,0,7);c.fillStyle='rgba(255,255,255,.75)';c.fill();
+  for(const p of[dp,fb]){const r=.09*BW;
     const sg=c.createLinearGradient(0,p.y-r,0,p.y+r);sg.addColorStop(0,'#c2c2c6');sg.addColorStop(.5,'#d8d8db');sg.addColorStop(1,'#e6e6e8');c.beginPath();c.arc(p.x,p.y,r,0,7);c.fillStyle=sg;c.fill();
     c.strokeStyle='rgba(60,60,70,.22)';c.lineWidth=1;c.beginPath();c.arc(p.x,p.y,r-.5,0,7);c.stroke()}
   for(const s of L.small)well(s.x,s.y,.028*BW);
