@@ -280,17 +280,20 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
-  const A=.15*BW,w=.1*BW,R0=BW*.018;
-  const pad=(p,v)=>{c.save();c.translate(p.x,p.y);
-    const sh=c.createLinearGradient(0,-A,0,A+BW*.03);sh.addColorStop(0,'rgba(40,40,55,0)');sh.addColorStop(1,'rgba(40,40,55,.18)');
-    c.fillStyle=sh;rr(c,-w/2+BW*.006,-A+BW*.012,w,2*A,R0);c.fill();
-    const dg=c.createLinearGradient(-w/2,-A,w/2,A);dg.addColorStop(0,'#ffffff');dg.addColorStop(.5,'#f0f0f1');dg.addColorStop(1,'#d0d0d5');
+  const A=.15*BW,w=.1*BW,R0=BW*.018,D=BW*.022;
+  const pad=(p)=>{c.save();c.translate(p.x,p.y-D/2);
+    // soft shadow on the plane
+    c.save();c.shadowColor='rgba(40,40,55,.32)';c.shadowBlur=BW*.035*dpr;c.shadowOffsetX=BW*.006*dpr;c.shadowOffsetY=BW*.014*dpr;c.fillStyle='#b4b4bb';rr(c,-w/2,-A+D,w,2*A,R0);c.fill();c.restore();
+    // side wall (the box's thickness)
+    const sw=c.createLinearGradient(-w/2,0,w/2,0);sw.addColorStop(0,'#c4c4ca');sw.addColorStop(.5,'#b4b4bb');sw.addColorStop(1,'#a2a2aa');
+    c.fillStyle=sw;rr(c,-w/2,-A+D,w,2*A,R0);c.fill();c.fillRect(-w/2,-A+R0,w,2*A-R0);
+    // top face
+    const dg=c.createLinearGradient(0,-A,0,A);dg.addColorStop(0,'#ffffff');dg.addColorStop(.6,'#f6f6f7');dg.addColorStop(1,'#e9e9ec');
     c.fillStyle=dg;rr(c,-w/2,-A,w,2*A,R0);c.fill();
     c.save();rr(c,-w/2,-A,w,2*A,R0);c.clip();
-    const hl=c.createLinearGradient(0,-A,0,-A+BW*.02);hl.addColorStop(0,'rgba(255,255,255,.95)');hl.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hl;c.fillRect(-w/2,-A,w,BW*.02);
-    if(v){c.fillStyle='rgba(60,60,70,.12)';c.fillRect(-w/2,v<0?-A:0,w,A)}
+    const lf=c.createLinearGradient(-w/2,0,w/2,0);lf.addColorStop(0,'rgba(255,255,255,.6)');lf.addColorStop(.2,'rgba(255,255,255,0)');lf.addColorStop(.8,'rgba(60,60,75,0)');lf.addColorStop(1,'rgba(60,60,75,.08)');c.fillStyle=lf;c.fillRect(-w/2,-A,w,2*A);
     c.restore();c.restore()};
-  pad(dp,a);pad(fb,b);
+  pad(dp);pad(fb);
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
     if(s.id==='mute'){c.fillText(muted?'×':'♪',s.x,s.y+1)}else if(s.id==='start')tri(c,s.x+BW*.002,s.y,BW*.011,1,'rgba(110,110,120,.9)');else{c.fillRect(s.x-BW*.009,s.y-BW*.01,BW*.006,BW*.02);c.fillRect(s.x+BW*.003,s.y-BW*.01,BW*.006,BW*.02)}}
