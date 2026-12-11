@@ -248,8 +248,8 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   // the gap G is used on all sides, measured from the visible gold panel (below the 2px divider at ctrlTop) to the pad's box:
   // top, bottom (to the bottom of the viewport) and outer side;
   // the cross grows to fill the height, and PB is the size the pads are drawn at (cross half-size A=.145*PB)
-  const padPos=()=>{const A0=.145*BW,D=3,top=ctrlTop+2,G0=(vh-top-(2*A0+D))/4,A=(vh-top-D-2*G0)/2*.88,G=(vh-top-D-2*A)/2,y=top+G+A+D/2;return{PB:A/.145,dp:{x:sa.l+G+A,y},fb:{x:vw-sa.r-G-A,y}}};
-  const P=padPos(),sW=BW*.3,sH=BW*.064,slot={x:vw/2-sW/2,y:P.dp.y+.145*P.PB+1.5-3-sH,w:sW,h:sH,r:sH*.25};
+  const padPos=()=>{const A0=.145*BW,D=1,top=ctrlTop+2,G0=(vh-top-(2*A0+D))/4,A=(vh-top-D-2*G0)/2*.88,G=(vh-top-D-2*A)/2,y=top+G+A+D/2;return{PB:A/.145,dp:{x:sa.l+G+A,y},fb:{x:vw-sa.r-G-A,y}}};
+  const P=padPos(),sW=BW*.3,sH=BW*.064,slot={x:vw/2-sW/2,y:P.dp.y+.145*P.PB+.5-1-sH,w:sW,h:sH,r:sH*.25};
   L={slot,ww,wx:Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-ww*k/2),vw,vh,dpr,BW,ox,yc,ctrlTop,sa,k,sw,sh,sx,sy,scr:{x:sx/dpr,y:sy/dpr,w:sw/dpr,h:sh/dpr},
     ...P,small:[]};
   buildBody()}
@@ -302,7 +302,7 @@ function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
   const Ln=Math.hypot(.45,.62,.64),Lx=-.45/Ln,Ly=-.62/Ln,Lz=.64/Ln,Hx=Lx,Hy=Ly,Hz=Lz+1,Hn=Math.hypot(Hx,Hy,Hz),e=.5/dpr;
   for(let py=0;py<S;py++)for(let px=0;px<S;px++){const x=(px+.5)/dpr-m-half,y=(py+.5)/dpr-m-half,d=-sdf(x,y),al=Math.min(1,Math.max(0,d*dpr+.5));if(al<=0)continue;
     const gx=(Z(x+e,y)-Z(x-e,y))/(2*e),gy=(Z(x,y+e)-Z(x,y-e))/(2*e),nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
-    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.26,I0=(.64+.56*df)*(1-.09*(x/A+y/A)),sgx=(sdf(x+e,y)-sdf(x-e,y))/(2*e),sgy=(sdf(x,y+e)-sdf(x,y-e))/(2*e),sl=Math.hypot(sgx,sgy)||1,lit=-(sgx*.587+sgy*.809)/sl,rf=Math.max(0,1-d/1.2),I=I0+rf*(.32*Math.max(0,lit)-.14*Math.max(0,-lit)),o=(py*S+px)*4;
+    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.26,I0=(.64+.56*df)*(1-.09*(x/A+y/A)),sgx=(sdf(x+e,y)-sdf(x-e,y))/(2*e),sgy=(sdf(x,y+e)-sdf(x,y-e))/(2*e),sl=Math.hypot(sgx,sgy)||1,lit=-(sgx*.587+sgy*.809)/sl,I=I0,o=(py*S+px)*4;
     P[o]=Math.min(255,212*I+255*sp);P[o+1]=Math.min(255,168*I+240*sp);P[o+2]=Math.min(255,92*I+190*sp);P[o+3]=al*255}
   fx.putImageData(im,0,0);
   return keyK={BW,dpr,face,wall,m,half,cross}}
@@ -319,7 +319,7 @@ function startCache(S,BW,dpr){const key=[S.w,S.h,S.r,BW,dpr].join();if(startK&&s
   const Ln=Math.hypot(.45,.62,.64),Lx=-.45/Ln,Ly=-.62/Ln,Lz=.64/Ln,Hx=Lx,Hy=Ly,Hz=Lz+1,Hn=Math.hypot(Hx,Hy,Hz),e=.5/dpr;
   for(let py=0;py<H;py++)for(let px=0;px<W;px++){const x=(px+.5)/dpr-m-hw,y=(py+.5)/dpr-m-hh,d=-sdf(x,y),al=Math.min(1,Math.max(0,d*dpr+.5));if(al<=0)continue;
     const gx=(Z(x+e,y)-Z(x-e,y))/(2*e),gy=(Z(x,y+e)-Z(x,y-e))/(2*e),nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
-    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.26,I0=(.64+.56*df)*(1-.09*(x/hw+y/hh)),sgx=(sdf(x+e,y)-sdf(x-e,y))/(2*e),sgy=(sdf(x,y+e)-sdf(x,y-e))/(2*e),sl=Math.hypot(sgx,sgy)||1,lit=-(sgx*.587+sgy*.809)/sl,rf=Math.max(0,1-d/1.2),I=I0+rf*(.32*Math.max(0,lit)-.14*Math.max(0,-lit)),o=(py*W+px)*4;
+    const df=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp=Math.pow(Math.max(0,(nx*Hx+ny*Hy+nz*Hz)/Hn),48)*.26,I0=(.64+.56*df)*(1-.09*(x/hw+y/hh)),sgx=(sdf(x+e,y)-sdf(x-e,y))/(2*e),sgy=(sdf(x,y+e)-sdf(x,y-e))/(2*e),sl=Math.hypot(sgx,sgy)||1,lit=-(sgx*.587+sgy*.809)/sl,I=I0,o=(py*W+px)*4;
     P[o]=Math.min(255,212*I+255*sp);P[o+1]=Math.min(255,168*I+240*sp);P[o+2]=Math.min(255,92*I+190*sp);P[o+3]=al*255}
   fx.putImageData(im,0,0);return startK={key,face,m}}
 let lastCtl='0,0',slotDown=false;const tlt={t:0,L:0,R:0};
@@ -330,7 +330,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
-  const PB=L.PB,A=.145*PB,D=3,K=keyCache(PB,dpr),M=K.m;
+  const PB=L.PB,A=.145*PB,D=1,K=keyCache(PB,dpr),M=K.m;
   // a rigid cross rocking on a center pivot: the pressed end sinks and narrows (farther away),
   // the other end rises and widens; drawn row by row so the face keeps its shape (no squash)
   const rows=(img,x,y,v,lift)=>{const n=40,H=img.height,Wd=img.width,hh=H/n,q=.1,k=.05;
@@ -338,18 +338,18 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
       const dw=Wd/dpr*sx;c.drawImage(img,0,sy,Wd,hh+1,x-dw/2,y-M-K.half+dy-.0,dw,hh/dpr*(1+v*k)+.6)}};
   const pad=(p,v)=>{const Y=-D/2;
     c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=PB*.06*dpr;c.shadowOffsetX=PB*.019*dpr;c.shadowOffsetY=PB*.026*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
-    c.save();c.shadowColor='rgba(80,52,10,.55)';c.shadowBlur=PB*.008*dpr;c.shadowOffsetX=PB*.002*dpr;c.shadowOffsetY=PB*.003*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(80,52,10,.22)';c.shadowBlur=PB*.008*dpr;c.shadowOffsetX=PB*.002*dpr;c.shadowOffsetY=PB*.003*dpr;c.fillStyle='#7a5822';K.cross(c,p.x,p.y+Y+D);c.fill();c.restore();
     // side wall: stacked layers from the base up to the tilted face
     for(let f=1;f>0;f-=1/10){rows(K.wall,p.x,p.y+Y,v*(1-f),D*f)}
     rows(K.face,p.x,p.y+Y,v,0)};
   const now=Date.now(),tdt=Math.min(.05,(now-(tlt.t||now))/1000);tlt.t=now;const ease=Math.min(1,tdt*22);
   tlt.L+=(a-tlt.L)*ease;tlt.R+=(b-tlt.R)*ease;if(Math.abs(tlt.L)<.002)tlt.L=0;if(Math.abs(tlt.R)<.002)tlt.R=0;
   pad(dp,tlt.L);pad(fb,tlt.R);
-  // START key: built and lit like the pads (same face, side wall and two shadows), raised 3px; black letters cut 1px into the face.
+  // START key: built and lit like the pads (same face, side wall and two shadows), raised 1px; black letters cut 1px into the face.
   // It reads START before the game and SISYPHUS once it starts; pressing sinks it 2px.
-  {const S=L.slot,D3=3,off=slotDown?2:0,fy=S.y+off,SK=startCache(S,BW,dpr);
+  {const S=L.slot,D3=1,off=slotDown?1:0,fy=S.y+off,SK=startCache(S,BW,dpr);
     c.save();c.shadowColor='rgba(90,60,15,.38)';c.shadowBlur=BW*.06*dpr;c.shadowOffsetX=BW*.019*dpr;c.shadowOffsetY=BW*.026*dpr;c.fillStyle='#7a5822';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
-    c.save();c.shadowColor='rgba(80,52,10,.55)';c.shadowBlur=BW*.008*dpr;c.shadowOffsetX=BW*.002*dpr;c.shadowOffsetY=BW*.003*dpr;c.fillStyle='#7a5822';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
+    c.save();c.shadowColor='rgba(80,52,10,.22)';c.shadowBlur=BW*.008*dpr;c.shadowOffsetX=BW*.002*dpr;c.shadowOffsetY=BW*.003*dpr;c.fillStyle='#7a5822';rr(c,S.x,S.y+D3,S.w,S.h,S.r);c.fill();c.restore();
     // side wall, same colors as the pads' wall
     const sv=c.createLinearGradient(0,fy,0,S.y+D3+S.h);sv.addColorStop(0,'#caa45e');sv.addColorStop(.85,'#9e7836');sv.addColorStop(1,'#7a5822');
     c.fillStyle=sv;for(let k=D3-off;k>0;k-=.5){rr(c,S.x,fy+k,S.w,S.h,S.r);c.fill()}
