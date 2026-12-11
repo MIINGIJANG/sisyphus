@@ -266,7 +266,6 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   c.beginPath();c.arc(p.x,p.y,r,0,7);c.arc(p.x,p.y+r*.14,r*.96,0,7,true);c.fillStyle=sh;c.fill();
   const hi=c.createLinearGradient(0,p.y,0,p.y+r);hi.addColorStop(0,'rgba(255,255,255,0)');hi.addColorStop(1,'rgba(255,255,255,.75)');
   c.beginPath();c.arc(p.x,p.y,r,0,7);c.arc(p.x,p.y-r*.08,r*.97,0,7,true);c.fillStyle=hi;c.fill();c.restore()};
-  for(const p of[dp,fb])hole(p,.09*BW);
   for(const s of L.small)well(s.x,s.y,.028*BW);
 }
 function goldBtn(c,x,y,r,down){const g=c.createRadialGradient(x-r*.35,y-r*.45,r*.1,x,y,r);
@@ -284,13 +283,10 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const T=.04*BW,kr=.072*BW,off={L:null,R:null};for(const p of ptrs.values())off[p.side]=clamp(p.dy||0,-T,T);
   const now=Date.now(),sdt=Math.min(.05,(now-(spr.t||now))/1000);spr.t=now;
   for(const[k,tg]of[['L',off.L!=null?off.L/T:a*.8],['R',off.R!=null?off.R/T:b*.8]]){const q=spr[k];let n=Math.ceil(sdt/.004);const h=n?sdt/n:0;
-    while(n--){q.v+=(-420*(q.x-tg)-20*q.v)*h;q.x+=q.v*h}}
-  const stick=(p,t)=>{const y=p.y+t*T,ry=kr*(1-.13*Math.abs(t)),tl=t*kr*.14;
+    while(n--){q.v+=(-500*(q.x-tg)-38*q.v)*h;q.x+=q.v*h}}
+  const stick=(p,t)=>{const y=p.y+t*T,ry=kr,tl=0;
     // shadow on the plane, slides opposite to the tilt
-    const sx=p.x+kr*.35,sy=p.y+kr*.8-t*kr*.25,sh=c.createRadialGradient(sx,sy,kr*.1,sx,sy,kr*1.15);sh.addColorStop(0,'rgba(40,40,55,.3)');sh.addColorStop(.6,'rgba(40,40,55,.12)');sh.addColorStop(1,'rgba(40,40,55,0)');c.beginPath();c.arc(sx,sy,kr*1.15,0,7);c.fillStyle=sh;c.fill();
-    // shaft, shows when tilted
-    if(Math.abs(t)>.02){const sg=c.createLinearGradient(p.x-kr*.4,0,p.x+kr*.4,0);sg.addColorStop(0,'#9d9da5');sg.addColorStop(.45,'#c9c9cf');sg.addColorStop(1,'#8e8e96');
-      c.beginPath();c.ellipse(p.x,p.y,kr*.4,kr*.4,0,0,7);c.ellipse(p.x,(p.y+y)/2,kr*.4,Math.abs(y-p.y)/2+kr*.4,0,0,7);c.fillStyle=sg;c.fill()}
+    const sx=p.x+kr*.35,sy=y+kr*.8,sh=c.createRadialGradient(sx,sy,kr*.1,sx,sy,kr*1.15);sh.addColorStop(0,'rgba(40,40,55,.3)');sh.addColorStop(.6,'rgba(40,40,55,.12)');sh.addColorStop(1,'rgba(40,40,55,0)');c.beginPath();c.arc(sx,sy,kr*1.15,0,7);c.fillStyle=sh;c.fill();
     // cap body
     const g=c.createRadialGradient(p.x-kr*.35,y-ry*.45,kr*.05,p.x,y,kr*1.05);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#f2f2f4');g.addColorStop(.85,'#cfcfd5');g.addColorStop(1,'#b3b3bb');
     c.beginPath();c.ellipse(p.x,y,kr,ry,0,0,7);c.fillStyle=g;c.fill();
