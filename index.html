@@ -188,7 +188,7 @@ function pickTarget(){const ys=holes.map(h=>h.y),mid=(Math.min(...ys)+Math.max(.
   for(let k=c.length;k>1;k--){const j=Math.floor(Math.random()*k);[c[k-1],c[j]]=[c[j],c[k-1]]}
   for(const i of c)if(reachable(holes,i)){target=i;return true}return false}
 function newBoard(){for(let k=0;k<20;k++){seed=(Date.now()%100000)+7+k*131;holes=genBoard(seed);if(pickTarget())break}buildBg()}
-function newGame(){audio();sfx.coin();sfx.start();nextBoard=false;newBoard();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
+function newGame(){audio();sfx.coin();sfx.start();nextBoard=false;if(state!=='title')newBoard();bar.l=bar.r=REST;placeBall();parts.length=texts.length=0;banner=null;state='play'}
 function placeBall(){ball.x=W/2;ball.vx=0;ball.show=true;spawnT=0;ball.y=barY(ball.x)-R}
 function sparks(x,y,n){for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),v=60+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.4})}}
 function resolveFall(){const h=fallHole;
@@ -229,7 +229,7 @@ function drawScreen(){
   X.save();X.beginPath();X.rect(PX,PY,PW,PH);X.clip();
   X.drawImage(bg,ox,oy);
   const h=holes[target];
-  if(h&&state!=='title'){const on=true,hx=ox+h.x/2,hy=oy+h.y/2;
+  if(h){const on=true,hx=ox+h.x/2,hy=oy+h.y/2;
     if(on){X.fillStyle=C[blink(3)?'y':'s'];X.globalAlpha=.85;X.beginPath();X.arc(hx,hy,5.6,0,7);X.fill();X.globalAlpha=1;X.fillStyle=C.w;X.fillRect(Math.round(hx-2),Math.round(hy-3),2,2);const g=ringOf(flash>0&&blink(16)?'w':blink(3)?'y':'e');X.drawImage(g,Math.round(hx-g.width/2+.5)-0,Math.round(hy-g.height/2));
       txt(X,'_',hx,hy-29+(blink(3)?1:0),'y',{a:'c',ol:'k'})}}
   // bar
@@ -242,8 +242,8 @@ function drawScreen(){
     else if(spawnT<1&&blink(12)){}else{const f=((Math.round(ball.spin/(Math.PI*2)*ROLLF)%ROLLF)+ROLLF)%ROLLF;X.drawImage(BALLR[f],Math.round(bx-5),Math.round(by-5))}}
   for(const p of parts){X.fillStyle=C[p.life>.4?'c':'y'];X.fillRect(Math.round(ox+p.x/2),Math.round(oy+p.y/2),1,1)}
   for(const t of texts)if(t.life>.15||blink(10))txt(X,t.t,ox+t.x/2,oy+t.y/2-3,t.col,{a:'c',ol:'k'});
-  if(state==='title'||state==='over'||state==='pause'){X.drawImage(DIM,PX,PY);const top=state==='title'?PY+18:PY+102,bot=state==='title'?PY+248:PY+176;
-    X.fillStyle=C.k;X.fillRect(PX+10,top,PW-20,bot-top);X.fillStyle=C.d;X.fillRect(PX+10,top,PW-20,1);X.fillRect(PX+10,bot-1,PW-20,1);X.fillRect(PX+10,top,1,bot-top);X.fillRect(PX+PW-11,top,1,bot-top);overlay()}
+  if(state==='title'||state==='over'||state==='pause'){if(state!=='title')X.drawImage(DIM,PX,PY);const top=state==='title'?PY+18:PY+102,bot=state==='title'?PY+248:PY+176;
+    X.fillStyle=C.k;X.globalAlpha=state==='title'?.5:1;X.fillRect(PX+10,top,PW-20,bot-top);X.globalAlpha=1;X.fillStyle=C.d;X.fillRect(PX+10,top,PW-20,1);X.fillRect(PX+10,bot-1,PW-20,1);X.fillRect(PX+10,top,1,bot-top);X.fillRect(PX+PW-11,top,1,bot-top);overlay()}
   X.restore()}
 function overlay(){const cx=PX+PW/2;let y=PY+28;
   const L=(s,col,o)=>{txt(X,s,cx,y,col,Object.assign({a:'c',ol:'k'},o||{}));y+=((o&&o.z)||1)*7+5};
