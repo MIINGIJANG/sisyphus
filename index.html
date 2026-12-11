@@ -243,10 +243,11 @@ function layout(){const vw=innerWidth,vh=innerHeight,dpr=Math.min(3,window.devic
   const exact=Math.min(aw*dpr/SW,ah*dpr/SH);const k=exact;
   const ww=Math.max(SW,Math.ceil(aw*dpr/k/2)*2);if(ww!==wide.width)buildWide(ww);const sw=SW*k,sh=SH*k,sx=Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-sw/2),sy=Math.round((ctrlTop-gap)*dpr-sh);
   // pads: equal gaps on the outer side, above (to the game screen) and below (to the phone screen's bottom),
-  // measured from the pad's visible box (cross half-size A, plus the 5px raised side below)
-  const padPos=()=>{const A=.145*BW,D=5,top=ctrlTop-gap,g=(vh-top-(2*A+D))/2,y=top+g+A+D/2;return{dp:{x:sa.l+g+A,y},fb:{x:vw-sa.r-g-A,y}}};
-  L={ww,wx:Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-ww*k/2),vw,vh,dpr,BW,ox,yc,ctrlTop,sa,k,sw,sh,sx,sy,scr:{x:sx/dpr,y:sy/dpr,w:sw/dpr,h:sh/dpr},
-    ...padPos(),small:[]};
+  // measured from the pad's visible box (cross half-size A, plus the 3px raised side below)
+  const padPos=()=>{const A=.145*BW,D=3,top=ctrlTop-gap,g=(vh-top-(2*A+D))/2,y=top+g+A+D/2;return{dp:{x:sa.l+g+A,y},fb:{x:vw-sa.r-g-A,y}}};
+  const P=padPos(),sW=BW*.17,sH=BW*.032,slot={x:vw/2-sW/2,y:P.dp.y+.145*BW+1.5-sH,w:sW,h:sH,r:sH*.25};
+  L={slot,ww,wx:Math.round((sa.l+(vw-sa.l-sa.r)/2)*dpr-ww*k/2),vw,vh,dpr,BW,ox,yc,ctrlTop,sa,k,sw,sh,sx,sy,scr:{x:sx/dpr,y:sy/dpr,w:sw/dpr,h:sh/dpr},
+    ...P,small:[]};
   buildBody()}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 const FONT='system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
@@ -271,8 +272,7 @@ function buildBody(){const{dpr,BW,ox,yc,ctrlTop,vw,vh,scr}=L;body.width=cv.width
   c.beginPath();c.arc(p.x,p.y,r,0,7);c.arc(p.x,p.y-r*.08,r*.97,0,7,true);c.fillStyle=hi;c.fill();c.restore()};
   for(const s of L.small)well(s.x,s.y,.028*BW);
   // one engraved slot, centered, its bottom edge level with the pads. bottom edge, sunk 1px into the surface, rounded rectangle
-  {const sw=BW*.17,shh=BW*.032,dep=1,r=shh*.25,cx=vw/2;
-   for(const pb of[L.dp.y+.145*BW+2.5]){const x=cx-sw/2,y=pb-shh;
+  {const{x,y,w:sw,h:shh,r}=L.slot,dep=1;{
      // floor of the slot
      const fl=c.createLinearGradient(0,y,0,y+shh);fl.addColorStop(0,'#c9c9ce');fl.addColorStop(1,'#d9d9dd');c.fillStyle=fl;rr(c,x,y,sw,shh,r);c.fill();
      // the far (upper) inner wall, 1px tall, seen from above
@@ -290,7 +290,7 @@ function tri(c,x,y,s,dir,col){c.save();c.translate(x,y);c.rotate(dir*Math.PI/2);
 // cross key art, drawn once per layout: the face (with dish, bevel and sheen) and a wall-colored silhouette
 let keyK=null;
 function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
-  const A=.145*BW,h=.05*BW,R0=BW*.022,ri=BW*.008,D=5,m=Math.ceil(BW*.01),half=A,S=Math.ceil((2*A+2*m)*dpr);
+  const A=.145*BW,h=.05*BW,R0=BW*.022,ri=BW*.008,D=3,m=Math.ceil(BW*.01),half=A,S=Math.ceil((2*A+2*m)*dpr);
   const mk=()=>{const k=document.createElement('canvas');k.width=k.height=S;const x=k.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.translate(m+half,m+half);return[k,x]};
   const cross=(c,cx,cy)=>{const P=[[-h,-A],[h,-A],[h,-h],[A,-h],[A,h],[h,h],[h,A],[-h,A],[-h,h],[-A,h],[-A,-h],[-h,-h]],n=P.length;
     c.beginPath();const md=(k)=>[(P[k][0]+P[(k+1)%n][0])/2+cx,(P[k][1]+P[(k+1)%n][1])/2+cy];const s0=md(n-1);c.moveTo(s0[0],s0[1]);
@@ -310,7 +310,7 @@ function keyCache(BW,dpr){if(keyK&&keyK.BW===BW&&keyK.dpr===dpr)return keyK;
     P[o]=Math.min(255,244*I+255*sp);P[o+1]=Math.min(255,244*I+255*sp);P[o+2]=Math.min(255,247*I+255*sp);P[o+3]=al*255}
   fx.putImageData(im,0,0);
   return keyK={BW,dpr,face,wall,m,half,cross}}
-let lastCtl='0,0';const tlt={t:0,L:0,R:0};
+let lastCtl='0,0',slotDown=false;const tlt={t:0,L:0,R:0};
 function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0);
   c.imageSmoothingEnabled=false;if(L.ww>SW)c.drawImage(wide,L.wx,L.sy,L.ww*L.k,L.sh);c.drawImage(scr,L.sx,L.sy,L.sw,L.sh);c.imageSmoothingEnabled=true;
@@ -318,7 +318,7 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const q=L.scr,g=c.createLinearGradient(q.x,q.y,q.x+q.w*.6,q.y+q.h*.5);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(.5001,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(q.x,q.y,q.w,q.h);
   const[a,b]=control(),dn=pressed();
   // up/down joysticks (same on both sides)
-  const A=.145*BW,D=5,K=keyCache(BW,dpr),M=K.m;
+  const A=.145*BW,D=3,K=keyCache(BW,dpr),M=K.m;
   // a rigid cross rocking on a center pivot: the pressed end sinks and narrows (farther away),
   // the other end rises and widens; drawn row by row so the face keeps its shape (no squash)
   const rows=(img,x,y,v,lift)=>{const n=40,H=img.height,Wd=img.width,hh=H/n,q=.1,k=.05;
@@ -333,6 +333,14 @@ function drawDevice(){const{dpr,BW,dp,fb}=L,c=ctx;
   const now=Date.now(),tdt=Math.min(.05,(now-(tlt.t||now))/1000);tlt.t=now;const ease=Math.min(1,tdt*22);
   tlt.L+=(a-tlt.L)*ease;tlt.R+=(b-tlt.R)*ease;if(Math.abs(tlt.L)<.002)tlt.L=0;if(Math.abs(tlt.R)<.002)tlt.R=0;
   pad(dp,tlt.L);pad(fb,tlt.R);
+  // START button inside the slot, raised 1px; after the game starts it reads SISYPHUS
+  {const S=L.slot,i=1.5,bx=S.x+i,bw=S.w-2*i,bh=S.h-2*i-1,r=Math.max(1,S.r-i*.5),dn1=slotDown?1:0,by=S.y+i+dn1;
+    if(!dn1){c.fillStyle='#b4b4bb';rr(c,bx,by+1,bw,bh,r);c.fill()}
+    const fg=c.createLinearGradient(0,by,0,by+bh);fg.addColorStop(0,'#fdfdfd');fg.addColorStop(1,'#ececee');c.fillStyle=fg;rr(c,bx,by,bw,bh,r);c.fill();
+    c.strokeStyle='rgba(60,60,70,.12)';c.lineWidth=.5;c.stroke();
+    const lab=(state==='title'||state==='over')?'START':'SISYPHUS';
+    c.fillStyle='#8e8e97';c.font=`800 ${bh*.62}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
+    if('letterSpacing' in c)c.letterSpacing=(bh*.08)+'px';c.fillText(lab,bx+bw/2+(('letterSpacing' in c)?bh*.04:0),by+bh/2+.3);if('letterSpacing' in c)c.letterSpacing='0px'}
   for(const s of L.small){goldBtn(c,s.x,s.y,.028*BW,downSmall===s.id);
     c.fillStyle='rgba(110,110,120,.9)';c.font=`800 ${BW*.022}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
     if(s.id==='mute'){c.fillText(muted?'×':'♪',s.x,s.y+1)}else if(s.id==='start')tri(c,s.x+BW*.002,s.y,BW*.011,1,'rgba(110,110,120,.9)');else{c.fillRect(s.x-BW*.009,s.y-BW*.01,BW*.006,BW*.02);c.fillRect(s.x+BW*.003,s.y-BW*.01,BW*.006,BW*.02)}}
@@ -351,16 +359,19 @@ const pt=e=>({x:e.clientX,y:e.clientY});
 function hit(p){const{BW,dp,fb}=L,R=BW*.19;
   if(Math.abs(p.x-dp.x)<BW*.15&&Math.abs(p.y-dp.y)<BW*.21)return{side:'L',cx:dp.x,cy:dp.y};
   if(Math.abs(p.x-fb.x)<BW*.15&&Math.abs(p.y-fb.y)<BW*.21)return{side:'R',cx:fb.x,cy:fb.y};
+  {const S=L.slot,m=6;if(p.x>S.x-m&&p.x<S.x+S.w+m&&p.y>S.y-m&&p.y<S.y+S.h+m)return{slot:1}}
   for(const s of L.small)if(Math.hypot(p.x-s.x,p.y-s.y)<BW*.065)return{small:s.id};
   if(p.y<L.ctrlTop)return{screen:1};return null}
 function smallAct(id){downSmall=id;downT=time;if(id==='mute')toggleMute();else if(id==='start'){if(state==='play')pause(true);else press()}else{if(state==='play')pause(true);else if(state==='pause')pause(false)}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();const p=pt(e),h=hit(p);if(!h)return;
+  if(h.slot){slotDown=true;press();return}
   if(h.small)return smallAct(h.small);if(h.screen){if(state!=='play')press();return}
   ptrs.set(e.pointerId,{side:h.side,cx:h.cx,cy:h.cy,dy:p.y-h.cy,dir:dirOf(p,h.cx,h.cy,h.side)});syncTouch();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;{const pp=pt(e);q.dy=pp.y-q.cy;q.dir=dirOf(pp,q.cx,q.cy,q.side)}syncTouch()});
 const lift=e=>{if(ptrs.delete(e.pointerId))syncTouch()};
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,lift));
-addEventListener('pointerup',()=>{downSmall=null});
+addEventListener('pointerup',()=>{downSmall=null;slotDown=false});
+addEventListener('pointercancel',()=>{slotDown=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 const KEYS={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,Space:1};
