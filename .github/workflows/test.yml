@@ -1,0 +1,18 @@
+# 푸시·PR 마다 게임 코드(index.html 안의 스크립트) 문법 확인
+name: 테스트
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: index.html 스크립트 문법 확인
+        run: |
+          python3 -c "import re;h=open('index.html',encoding='utf-8').read();open('/tmp/game.js','w',encoding='utf-8').write('\n'.join(re.findall(r'<script[^>]*>(.*?)</script>',h,re.S)))"
+          test -s /tmp/game.js
+          node --check /tmp/game.js
