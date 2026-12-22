@@ -63,4 +63,4 @@ start sisyphus\index.html
 쇠막대로 쇠구슬을 굴려 빛나는 구멍에 넣는 픽셀아트 브라우저 게임. HTML, CSS, JavaScript(Canvas 2D, Web Audio)로 만들었어요.
 
 - 문서: [프로젝트 개요](docs/overview.md)
-- 개발: 장민기 (mingijang@yu.ac.kr)
+- 개발: 장민기 (min030415y11@icloud.com)
